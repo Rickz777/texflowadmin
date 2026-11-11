@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Activity, ArrowDownToLine, Bell, Boxes, ChevronRight, CircleHelp, Droplets, Factory, FileText, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
+import { Activity, Bell, Boxes, ChevronRight, CircleHelp, Droplets, Factory, FileText, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 const navigation = [
@@ -24,12 +24,13 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
   </div>;
 }
 export function PageHeading({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
-  return <div className="page-heading"><div><h1>{title}</h1><p className="page-subtitle">{subtitle}</p></div><div className="flex items-center gap-2">{children}</div></div>;
+  return <div className="page-heading"><div><h1>{title}</h1><p className="page-subtitle">{subtitle}</p></div><div className="flex flex-wrap items-center gap-2">{children}</div></div>;
 }
 export function routeHead(title: string, description: string) { return { meta: [{ title: `${title} | Trama — Gestão têxtil` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} | Trama` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }
 export function exportCsv(rows: Record<string, string | number>[], name: string) {
-  if (!rows.length) return;
-  const keys = Object.keys(rows[0]);
+  const firstRow = rows[0];
+  if (!firstRow) return;
+  const keys = Object.keys(firstRow);
   const escape = (v: unknown) => `"${String(v).replaceAll('"', '""')}"`;
   const csv = '\uFEFF' + [keys.map(escape).join(';'), ...rows.map(row => keys.map(key => escape(row[key])).join(';'))].join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
