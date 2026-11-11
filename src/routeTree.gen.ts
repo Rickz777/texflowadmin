@@ -10,33 +10,128 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArquiteturaRouteImport } from './routes/arquitetura'
+import { Route as FiosRouteImport } from './routes/fios'
+import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as RolosRouteImport } from './routes/rolos'
+import { Route as TecelagemRouteImport } from './routes/tecelagem'
+import { Route as TinturariaRouteImport } from './routes/tinturaria'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArquiteturaRoute = ArquiteturaRouteImport.update({
+  id: '/arquitetura',
+  path: '/arquitetura',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FiosRoute = FiosRouteImport.update({
+  id: '/fios',
+  path: '/fios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelatoriosRoute = RelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RolosRoute = RolosRouteImport.update({
+  id: '/rolos',
+  path: '/rolos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TecelagemRoute = TecelagemRouteImport.update({
+  id: '/tecelagem',
+  path: '/tecelagem',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TinturariaRoute = TinturariaRouteImport.update({
+  id: '/tinturaria',
+  path: '/tinturaria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/fios': typeof FiosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/rolos': typeof RolosRoute
+  '/tecelagem': typeof TecelagemRoute
+  '/tinturaria': typeof TinturariaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/fios': typeof FiosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/rolos': typeof RolosRoute
+  '/tecelagem': typeof TecelagemRoute
+  '/tinturaria': typeof TinturariaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/arquitetura': typeof ArquiteturaRoute
+  '/fios': typeof FiosRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/rolos': typeof RolosRoute
+  '/tecelagem': typeof TecelagemRoute
+  '/tinturaria': typeof TinturariaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/arquitetura'
+    | '/fios'
+    | '/relatorios'
+    | '/rolos'
+    | '/tecelagem'
+    | '/tinturaria'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/arquitetura'
+    | '/fios'
+    | '/relatorios'
+    | '/rolos'
+    | '/tecelagem'
+    | '/tinturaria'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/arquitetura'
+    | '/fios'
+    | '/relatorios'
+    | '/rolos'
+    | '/tecelagem'
+    | '/tinturaria'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  ArquiteturaRoute: typeof ArquiteturaRoute
+  FiosRoute: typeof FiosRoute
+  RelatoriosRoute: typeof RelatoriosRoute
+  RolosRoute: typeof RolosRoute
+  TecelagemRoute: typeof TecelagemRoute
+  TinturariaRoute: typeof TinturariaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +143,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arquitetura': {
+      id: '/arquitetura'
+      path: '/arquitetura'
+      fullPath: '/arquitetura'
+      preLoaderRoute: typeof ArquiteturaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fios': {
+      id: '/fios'
+      path: '/fios'
+      fullPath: '/fios'
+      preLoaderRoute: typeof FiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relatorios': {
+      id: '/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rolos': {
+      id: '/rolos'
+      path: '/rolos'
+      fullPath: '/rolos'
+      preLoaderRoute: typeof RolosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tecelagem': {
+      id: '/tecelagem'
+      path: '/tecelagem'
+      fullPath: '/tecelagem'
+      preLoaderRoute: typeof TecelagemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tinturaria': {
+      id: '/tinturaria'
+      path: '/tinturaria'
+      fullPath: '/tinturaria'
+      preLoaderRoute: typeof TinturariaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  ArquiteturaRoute: ArquiteturaRoute,
+  FiosRoute: FiosRoute,
+  RelatoriosRoute: RelatoriosRoute,
+  RolosRoute: RolosRoute,
+  TecelagemRoute: TecelagemRoute,
+  TinturariaRoute: TinturariaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
