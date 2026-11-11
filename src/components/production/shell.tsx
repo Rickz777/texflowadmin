@@ -1,0 +1,38 @@
+import { Link } from '@tanstack/react-router';
+import { Activity, Bell, Boxes, ChevronRight, CircleHelp, Droplets, Factory, FileText, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+const navigation = [
+  { to: '/', label: 'Visão geral', icon: LayoutDashboard },
+  { to: '/fios', label: 'Estoque de fio', icon: Boxes },
+  { to: '/tecelagem', label: 'Tecelagem', icon: Factory },
+  { to: '/tinturaria', label: 'Tinturaria', icon: Droplets },
+  { to: '/rolos', label: 'Estoque de rolos', icon: Layers3 },
+  { to: '/relatorios', label: 'Quebra e rendimento', icon: Activity },
+] as const;
+export function Shell({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="app-layout">
+    <aside className="app-sidebar">
+      <Link to="/" className="brand"><span className="brand-mark"><Layers3 size={23}/></span> trama<span className="text-primary">.</span></Link>
+      <p className="nav-label">Gestão da produção</p>
+      <nav aria-label="Navegação principal">{navigation.map(({ to, label, icon: Icon }) => <Link key={to} to={to} activeOptions={{ exact: true }} className="nav-link" activeProps={{ className: 'nav-link active' }}><Icon/>{label}</Link>)}</nav>
+      <p className="nav-label">Organização</p>
+      <nav aria-label="Organização"><Link to="/admin" className="nav-link" activeProps={{ className: 'nav-link active' }}><Settings2/>Administração</Link><Link to="/arquitetura" className="nav-link" activeProps={{ className: 'nav-link active' }}><FileText/>Documentação técnica</Link></nav>
+      <div className="sidebar-bottom"><div className="workspace"><div className="flex items-center gap-2 font-semibold"><Factory size={16}/> Malharia modelo</div><p className="mt-2 text-[10px] text-muted-foreground">Ambiente de demonstração</p></div><Link to="/arquitetura" className="nav-link"><CircleHelp/>Central de informações<ChevronRight className="ml-auto"/></Link><div className="demo-note px-3"><ShieldCheck size={13}/> Protótipo · sem dados reais</div></div>
+    </aside>
+    <div className="min-w-0"><header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={12}/><span className="font-semibold text-foreground">{title}</span></div><div className="flex items-center gap-5"><span className="demo-note"><span className="h-1.5 w-1.5 rounded-full bg-success"/>Demonstração</span><Button variant="ghost" size="icon" asChild title="Alertas de produção"><Link to="/relatorios"><Bell size={18}/></Link></Button><span className="h-6 border-l border-border"/><div className="flex items-center gap-10"><div className="user-name text-xs"><strong className="block text-[11px]">Malharia modelo</strong><span className="text-[10px] text-muted-foreground">Visualização do MVP</span></div><span className="avatar">MM</span></div></div></header><main className="page-content">{children}</main></div>
+  </div>;
+}
+export function PageHeading({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
+  return <div className="page-heading"><div><h1>{title}</h1><p className="page-subtitle">{subtitle}</p></div><div className="flex flex-wrap items-center gap-2">{children}</div></div>;
+}
+export function routeHead(title: string, description: string) { return { meta: [{ title: `${title} | Trama — Gestão têxtil` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} | Trama` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }
+export function exportCsv(rows: Record<string, string | number>[], name: string) {
+  const firstRow = rows[0];
+  if (!firstRow) return;
+  const keys = Object.keys(firstRow);
+  const escape = (v: unknown) => `"${String(v).replaceAll('"', '""')}"`;
+  const csv = '\uFEFF' + [keys.map(escape).join(';'), ...rows.map(row => keys.map(key => escape(row[key])).join(';'))].join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
+}

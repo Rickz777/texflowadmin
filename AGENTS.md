@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep this initial delivery a clearly labeled, read-only frontend prototype; real stock operations require authenticated transactional persistence before being exposed.
+- Keep production calculations in a browser-safe domain module with tests so previews and future server operations share the same formulas.
+- Use one shared production shell and table across separate TanStack content routes to keep navigation and filtering consistent.
+- Keep the proposed SQL and architecture in docs, explicitly unapplied; tenant-scoped roles belong in a separate membership table to prevent privilege escalation.
