@@ -1,0 +1,34 @@
+export const fabricTypes = ['Algodão fio 26', 'Algodão fio 30', 'Suedine', 'Peruana', 'Moletom'] as const;
+export type FabricType = typeof fabricTypes[number];
+
+/**
+ * Calcula perdas sem arredondar valores intermediários.
+ * A perda total compara o fio enviado com a pesagem física no barracão;
+ * a perda exclusiva do beneficiamento compara a malha crua com essa pesagem.
+ * Ganhos de peso permanecem negativos para não ocultar divergências.
+ * O alerta é estritamente maior que o limite configurado, não maior ou igual.
+ */
+export function calculateLoss(yarnKg: number, rawKg: number, finalKg: number, limitPercent = 4) {
+  if (![yarnKg, rawKg, finalKg, limitPercent].every(Number.isFinite) || yarnKg <= 0 || rawKg <= 0 || finalKg < 0 || limitPercent < 0) {
+    throw new Error('Informe pesos válidos. Fio e malha crua devem ser maiores que zero.');
+  }
+  const weavingKg = yarnKg - rawKg;
+  const weavingPercent = weavingKg / yarnKg * 100;
+  const dyeingKg = rawKg - finalKg;
+  const dyeingPercent = dyeingKg / rawKg * 100;
+  const totalKg = yarnKg - finalKg;
+  const totalPercent = totalKg / yarnKg * 100;
+  return { weavingKg, weavingPercent, dyeingKg, dyeingPercent, totalKg, totalPercent, yieldPercent: finalKg / yarnKg * 100, weavingAlert: weavingPercent > limitPercent, totalAlert: totalPercent > limitPercent, weightGain: rawKg > yarnKg || finalKg > rawKg };
+}
+
+export const kg = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value);
+export const percent = (value: number) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
+export type Batch = { id: string; fabric: FabricType; partner: string; stage: 'Fio' | 'Tecelagem' | 'Tinturaria' | 'Estoque final'; input: number; raw: number; final: number; rolls: number; color: string; date: string; nf: string };
+export const demoBatches: Batch[] = [
+  { id: 'LT-2026-042', fabric: 'Algodão fio 26', partner: 'Tinturaria Horizonte', stage: 'Tinturaria', input: 1200, raw: 1176, final: 1148, rolls: 48, color: 'Verde oliva', date: '11/11/2026', nf: '000.014.582' },
+  { id: 'LT-2026-041', fabric: 'Moletom', partner: 'Tecelagem São Bento', stage: 'Tecelagem', input: 850, raw: 825, final: 802, rolls: 34, color: 'Cinza mescla', date: '10/11/2026', nf: '000.014.579' },
+  { id: 'LT-2026-040', fabric: 'Suedine', partner: 'Malharia Central', stage: 'Estoque final', input: 1000, raw: 978, final: 967, rolls: 42, color: 'Off-white', date: '10/11/2026', nf: '000.014.576' },
+  { id: 'LT-2026-039', fabric: 'Algodão fio 30', partner: 'Tinturaria Horizonte', stage: 'Estoque final', input: 1500, raw: 1458, final: 1419, rolls: 60, color: 'Azul marinho', date: '09/11/2026', nf: '000.014.570' },
+  { id: 'LT-2026-038', fabric: 'Peruana', partner: 'Fiação Santa Clara', stage: 'Fio', input: 2200, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '09/11/2026', nf: '000.014.565' },
+  { id: 'LT-2026-037', fabric: 'Moletom', partner: 'Malharia Central', stage: 'Estoque final', input: 800, raw: 784, final: 778, rolls: 32, color: 'Preto', date: '08/11/2026', nf: '000.014.562' },
+];
