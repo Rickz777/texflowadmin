@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      platform_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       production_batches: {
         Row: {
           balance: number
@@ -181,16 +196,19 @@ export type Database = {
       }
       user_roles: {
         Row: {
+          email: string
           role: string
           user_id: string
           workspace_id: string
         }
         Insert: {
+          email?: string
           role: string
           user_id: string
           workspace_id: string
         }
         Update: {
+          email?: string
           role?: string
           user_id?: string
           workspace_id?: string
@@ -205,15 +223,63 @@ export type Database = {
           },
         ]
       }
+      workspace_invites: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          role: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          role: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          role?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invites_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "production_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      claim_platform_owner: { Args: never; Returns: undefined }
+      create_company: {
+        Args: { p_admin_email: string; p_name: string }
+        Returns: string
+      }
       initialize_production_workspace: { Args: never; Returns: string }
+      invite_workspace_member: {
+        Args: { p_email: string; p_role: string; p_workspace: string }
+        Returns: undefined
+      }
+      is_platform_admin: { Args: never; Returns: boolean }
+      is_workspace_admin: { Args: { w: string }; Returns: boolean }
       move_production_batch: {
         Args: { p_action: string; p_batch_id: string; p_data: Json }
         Returns: string
+      }
+      platform_has_owner: { Args: never; Returns: boolean }
+      remove_workspace_member: {
+        Args: { p_email: string; p_workspace: string }
+        Returns: undefined
       }
       send_yarn_mix_to_weaving: {
         Args: { p_date: string; p_items: Json; p_partner: string }

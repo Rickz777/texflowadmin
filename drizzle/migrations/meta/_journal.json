@@ -29,6 +29,13 @@
       "when": 1794521380703,
       "tag": "0003_single_step_warehouse_receipt",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794522595816,
+      "tag": "0004_platform_companies_members",
+      "breakpoints": true
     }
   ]
 }
