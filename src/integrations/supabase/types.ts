@@ -277,6 +277,10 @@ export type Database = {
         Args: { p_admin_email: string; p_name: string }
         Returns: string
       }
+      edit_production_batch: {
+        Args: { p_batch_id: string; p_data: Json }
+        Returns: undefined
+      }
       initialize_production_workspace: { Args: never; Returns: string }
       invite_workspace_member: {
         Args: { p_email: string; p_role: string; p_workspace: string }
@@ -314,6 +318,10 @@ export type Database = {
           }
       set_company_loss_limit: {
         Args: { p_limit: number; p_workspace: string }
+        Returns: undefined
+      }
+      undo_production_batch: {
+        Args: { p_batch_id: string }
         Returns: undefined
       }
     }
