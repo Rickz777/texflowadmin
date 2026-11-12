@@ -54,6 +54,6 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     else setDemo(current => sendYarnMix(current, items, partner, date, crypto.randomUUID()));
   }
   async function signOut() { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); setUser(null); setDemo(initialDemo); }
-  return <Context.Provider value={{ batches, user, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !query.data?.roles.length || !!query.data.roles.some(r => r.role === 'admin'), save, sendMix, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ batches, user, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !!query.data?.roles.some(r => r.role === 'admin'), save, sendMix, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
 }
 export function useProduction() { const value = useContext(Context); if (!value) throw new Error('ProductionProvider ausente'); return value; }

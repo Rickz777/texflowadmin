@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 export const listProduction = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await context.supabase.rpc('initialize_production_workspace');
   const [batches, movements, profile, roles] = await Promise.all([
     context.supabase.from('production_batches').select('*').order('created_at', { ascending: false }).limit(1000),
     context.supabase.from('production_movements').select('batch_id,action,nf,created_at').order('created_at').limit(1000),
