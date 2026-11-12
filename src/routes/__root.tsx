@@ -82,9 +82,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Trama — Gestão têxtil" },
+      { title: "TexFlow Admin — Gestão têxtil" },
       { name: "description", content: "Gestão da produção e rastreabilidade têxtil." },
-      { property: "og:title", content: "Trama — Gestão têxtil" },
+      { property: "og:title", content: "TexFlow Admin — Gestão têxtil" },
       { property: "og:description", content: "Do fio ao estoque final de rolos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
