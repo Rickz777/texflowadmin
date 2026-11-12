@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { useProduction } from './production-provider';
 import { Shell, PageHeading } from './shell';
 export function AuthPanel() {
-  const { user, name, signOut } = useProduction();
+  const { user, name, signOut, refresh } = useProduction();
   const navigate = useNavigate();
   const [signup,setSignup] = useState(false);
   const [displayName,setDisplayName] = useState('');
@@ -20,7 +20,7 @@ export function AuthPanel() {
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMessage('');
     try {
-      if(user) { const { error } = await supabase.from('profiles').update({display_name:displayName || name,avatar_url:avatar}).eq('id',user.id); if(error) throw error; setMessage('Perfil atualizado.'); }
+      if(user) { const { error } = await supabase.from('profiles').update({display_name:displayName || name,avatar_url:avatar}).eq('id',user.id); if(error) throw error; refresh(); setMessage('Perfil atualizado.'); }
       else if(signup) { const {data,error} = await supabase.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:window.location.origin+'/auth'}}); if(error) throw error; if(data.session) await navigate({to:'/fios'}); else setMessage('Confira seu e-mail para confirmar o cadastro antes de entrar.'); }
       else { const {error} = await supabase.auth.signInWithPassword({email,password}); if(error) throw error; await navigate({to:'/fios'}); }
     } catch { setMessage('Não foi possível concluir. Confira os dados e tente novamente.'); } finally {setBusy(false);}
