@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as ArquiteturaRouteImport } from './routes/arquitetura'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FiosRouteImport } from './routes/fios'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
@@ -28,11 +27,6 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArquiteturaRoute = ArquiteturaRouteImport.update({
-  id: '/arquitetura',
-  path: '/arquitetura',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -74,7 +68,6 @@ const TinturariaRoute = TinturariaRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquitetura': typeof ArquiteturaRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
@@ -86,7 +79,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquitetura': typeof ArquiteturaRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
@@ -99,7 +91,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
-  '/arquitetura': typeof ArquiteturaRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
@@ -113,7 +104,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/arquitetura'
     | '/auth'
     | '/fios'
     | '/relatorios'
@@ -125,7 +115,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
-    | '/arquitetura'
     | '/auth'
     | '/fios'
     | '/relatorios'
@@ -137,7 +126,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
-    | '/arquitetura'
     | '/auth'
     | '/fios'
     | '/relatorios'
@@ -150,7 +138,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
-  ArquiteturaRoute: typeof ArquiteturaRoute
   AuthRoute: typeof AuthRoute
   FiosRoute: typeof FiosRoute
   RelatoriosRoute: typeof RelatoriosRoute
@@ -174,13 +161,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/arquitetura': {
-      id: '/arquitetura'
-      path: '/arquitetura'
-      fullPath: '/arquitetura'
-      preLoaderRoute: typeof ArquiteturaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -238,7 +218,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
-  ArquiteturaRoute: ArquiteturaRoute,
   AuthRoute: AuthRoute,
   FiosRoute: FiosRoute,
   RelatoriosRoute: RelatoriosRoute,
