@@ -23,4 +23,10 @@ describe('Quebra da cadeia produtiva', () => {
   it('rejeita peso inicial zero para evitar divisão por zero', () => {
     expect(() => calculateLoss(0, 10, 5)).toThrow();
   });
+});import { calculateFinalLoss } from '@/lib/production';
+describe('Quebra única do barracão', () => {
+  it('quebra = fio enviado − peso final; % sobre o fio', () => {
+    const l = calculateFinalLoss(1000, 950);
+    expect(l.lossKg).toBe(50); expect(l.lossPercent).toBe(5); expect(l.alert).toBe(true);
+  });
 });

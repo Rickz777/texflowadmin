@@ -32,3 +32,10 @@ export const demoBatches: Batch[] = [
   { id: 'LT-2026-038', fabric: 'Peruana', partner: 'Fiação Santa Clara', stage: 'Fio', input: 2200, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '09/11/2026', nf: '000.014.565' },
   { id: 'LT-2026-037', fabric: 'Moletom', partner: 'Malharia Central', stage: 'Estoque final', input: 800, raw: 784, final: 778, rolls: 32, color: 'Preto', date: '08/11/2026', nf: '000.014.562' },
 ];
+/** Quebra única do barracão: fio enviado à tecelagem − peso final na balança. Alerta estritamente acima do limite. */
+export function calculateFinalLoss(yarnKg: number, finalKg: number, limitPercent = 4) {
+  if (![yarnKg, finalKg, limitPercent].every(Number.isFinite) || yarnKg <= 0 || finalKg < 0) throw new Error('Informe pesos válidos. O fio enviado deve ser maior que zero.');
+  const lossKg = yarnKg - finalKg;
+  const lossPercent = lossKg / yarnKg * 100;
+  return { yarnKg, finalKg, lossKg, lossPercent, alert: lossPercent > limitPercent, weightGain: finalKg > yarnKg };
+}
