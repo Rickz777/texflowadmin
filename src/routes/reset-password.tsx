@@ -1,0 +1,8 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useEffect,useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Shell, PageHeading,routeHead } from '@/components/production/shell';
+export const Route = createFileRoute('/reset-password')({head:()=>routeHead('Redefinir senha','Recuperação segura da senha de acesso à malharia.'),component:ResetPassword});
+function ResetPassword(){ const [valid,setValid]=useState(false); const [password,setPassword]=useState(''); const [message,setMessage]=useState(''); useEffect(()=>{setValid(new URLSearchParams(window.location.hash.slice(1)).get('type')==='recovery'); const {data}=supabase.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')setValid(true);}); return ()=>data.subscription.unsubscribe();},[]);return <Shell title="Redefinir senha"><PageHeading title="Redefinir senha" subtitle="Defina uma nova senha para sua conta."/>{valid ? <form className="max-w-md space-y-4" onSubmit={async e=>{e.preventDefault();const {error}=await supabase.auth.updateUser({password});setMessage(error?'Não foi possível atualizar a senha.':'Senha atualizada.');}}><label className="field">Nova senha<Input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label><Button>Salvar nova senha</Button></form>:<p className="text-sm text-muted-foreground">Abra o link de recuperação recebido por e-mail.</p>}<p role="status" className="mt-4 text-sm">{message}</p></Shell>;}

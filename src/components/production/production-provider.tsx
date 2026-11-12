@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useServerFn, useRouter } from '@tanstack/react-start';
+import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { listProduction, saveProductionMovement } from '@/lib/production.functions';

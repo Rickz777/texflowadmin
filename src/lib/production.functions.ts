@@ -15,7 +15,7 @@ const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','wa
 export const saveProductionMovement = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => movementSchema.parse(input)).handler(async ({ data, context }) => {
   const { error: initError } = await context.supabase.rpc('initialize_production_workspace');
   if (initError) throw new Error('Não foi possível preparar seu estoque.');
-  const { data: id, error } = await context.supabase.rpc('move_production_batch',{p_action:data.action,p_batch_id:data.batchId ?? '',p_data:data.values});
+  const { data: id, error } = await context.supabase.rpc('move_production_batch',{p_action:data.action,p_batch_id:data.batchId ?? '00000000-0000-0000-0000-000000000000',p_data:data.values});
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { id };
 });
