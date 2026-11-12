@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "TexFlow Admin — Gestão têxtil" },
       { property: "og:description", content: "Do fio ao estoque final de rolos." },
       { property: "og:type", content: "website" },
-      { name: "theme-color", content: "#0a5c36" },
+      { name: "theme-color", content: "#1f6fb2" },
       { name: "apple-mobile-web-app-title", content: "TexFlow" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
