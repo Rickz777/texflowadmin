@@ -34,6 +34,7 @@ export type Database = {
           stage: string
           status: string
           workspace_id: string
+          yarn_mix: Json
         }
         Insert: {
           balance?: number
@@ -54,6 +55,7 @@ export type Database = {
           stage: string
           status: string
           workspace_id: string
+          yarn_mix?: Json
         }
         Update: {
           balance?: number
@@ -74,6 +76,7 @@ export type Database = {
           stage?: string
           status?: string
           workspace_id?: string
+          yarn_mix?: Json
         }
         Relationships: [
           {
@@ -210,6 +213,10 @@ export type Database = {
       initialize_production_workspace: { Args: never; Returns: string }
       move_production_batch: {
         Args: { p_action: string; p_batch_id: string; p_data: Json }
+        Returns: string
+      }
+      send_yarn_mix_to_weaving: {
+        Args: { p_date: string; p_items: Json; p_partner: string }
         Returns: string
       }
     }

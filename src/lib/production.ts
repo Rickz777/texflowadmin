@@ -1,5 +1,10 @@
 export const fabricTypes = ['Algodão fio 26', 'Algodão fio 30', 'Suedine', 'Peruana', 'Moletom'] as const;
 export type FabricType = typeof fabricTypes[number];
+/** Matérias-primas puras aceitas na entrada de fio. */
+export const yarnTypes = ['Fio de Algodão', 'Fio de Elastano', 'Fio de Poliéster'] as const;
+export type YarnType = typeof yarnTypes[number];
+export type Material = FabricType | YarnType | 'Mistura de fios';
+export const materialTypes: readonly Material[] = [...yarnTypes, 'Mistura de fios', ...fabricTypes];
 
 /**
  * Calcula perdas sem arredondar valores intermediários.
@@ -23,13 +28,15 @@ export function calculateLoss(yarnKg: number, rawKg: number, finalKg: number, li
 
 export const kg = (value: number) => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(value);
 export const percent = (value: number) => new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
-export type Batch = { id: string; fabric: FabricType; partner: string; stage: 'Fio' | 'Tecelagem' | 'Tinturaria' | 'Estoque final'; input: number; raw: number; final: number; rolls: number; color: string; date: string; nf: string };
+export type Batch = { id: string; fabric: Material; partner: string; stage: 'Fio' | 'Tecelagem' | 'Tinturaria' | 'Estoque final'; input: number; raw: number; final: number; rolls: number; color: string; date: string; nf: string };
 export const demoBatches: Batch[] = [
   { id: 'LT-2026-042', fabric: 'Algodão fio 26', partner: 'Tinturaria Horizonte', stage: 'Tinturaria', input: 1200, raw: 1176, final: 1148, rolls: 48, color: 'Verde oliva', date: '11/11/2026', nf: '000.014.582' },
   { id: 'LT-2026-041', fabric: 'Moletom', partner: 'Tecelagem São Bento', stage: 'Tecelagem', input: 850, raw: 825, final: 802, rolls: 34, color: 'Cinza mescla', date: '10/11/2026', nf: '000.014.579' },
   { id: 'LT-2026-040', fabric: 'Suedine', partner: 'Malharia Central', stage: 'Estoque final', input: 1000, raw: 978, final: 967, rolls: 42, color: 'Off-white', date: '10/11/2026', nf: '000.014.576' },
   { id: 'LT-2026-039', fabric: 'Algodão fio 30', partner: 'Tinturaria Horizonte', stage: 'Estoque final', input: 1500, raw: 1458, final: 1419, rolls: 60, color: 'Azul marinho', date: '09/11/2026', nf: '000.014.570' },
-  { id: 'LT-2026-038', fabric: 'Peruana', partner: 'Fiação Santa Clara', stage: 'Fio', input: 2200, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '09/11/2026', nf: '000.014.565' },
+  { id: 'LT-2026-038', fabric: 'Fio de Algodão', partner: 'Fiação Santa Clara', stage: 'Fio', input: 2200, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '09/11/2026', nf: '000.014.565' },
+  { id: 'LT-2026-043', fabric: 'Fio de Elastano', partner: 'Elastec Fios', stage: 'Fio', input: 300, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '10/11/2026', nf: '000.014.590' },
+  { id: 'LT-2026-044', fabric: 'Fio de Poliéster', partner: 'Polifios Brasil', stage: 'Fio', input: 900, raw: 0, final: 0, rolls: 0, color: 'Natural', date: '11/11/2026', nf: '000.014.593' },
   { id: 'LT-2026-037', fabric: 'Moletom', partner: 'Malharia Central', stage: 'Estoque final', input: 800, raw: 784, final: 778, rolls: 32, color: 'Preto', date: '08/11/2026', nf: '000.014.562' },
 ];
 /** Quebra única do barracão: fio enviado à tecelagem − peso final na balança. Alerta estritamente acima do limite. */

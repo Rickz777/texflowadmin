@@ -11,11 +11,17 @@ export const listProduction = createServerFn({ method: 'POST' }).middleware([req
   if (batches.error || movements.error || profile.error || roles.error) throw new Error('Não foi possível consultar o estoque. Tente novamente.');
   return { batches: batches.data ?? [], movements: movements.data ?? [], profile: profile.data, roles: roles.data ?? [] };
 });
-const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','warehouse','weigh']), batchId: z.string().uuid().nullable(), values: z.object({ weight: z.number().positive().max(99999999999.999), rolls: z.number().int().positive().optional(), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), partner: z.string().trim().max(200).optional(), fabric: z.enum(['Algodão fio 26','Algodão fio 30','Suedine','Peruana','Moletom']).optional() }) });
+const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','warehouse','weigh']), batchId: z.string().uuid().nullable(), values: z.object({ weight: z.number().positive().max(99999999999.999), rolls: z.number().int().positive().optional(), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), partner: z.string().trim().max(200).optional(), fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster','Algodão fio 26','Algodão fio 30','Suedine','Peruana','Moletom']).optional() }) });
 export const saveProductionMovement = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => movementSchema.parse(input)).handler(async ({ data, context }) => {
   const { error: initError } = await context.supabase.rpc('initialize_production_workspace');
   if (initError) throw new Error('Não foi possível preparar seu estoque.');
   const { data: id, error } = await context.supabase.rpc('move_production_batch',{p_action:data.action,p_batch_id:data.batchId ?? '00000000-0000-0000-0000-000000000000',p_data:data.values});
+  if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
+  return { id };
+});
+const mixSchema = z.object({ items: z.array(z.object({ key: z.string().uuid(), weight: z.number().positive().max(99999999999.999) })).min(1).max(20), partner: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+export const sendYarnMixToWeaving = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => mixSchema.parse(input)).handler(async ({ data, context }) => {
+  const { data: id, error } = await context.supabase.rpc('send_yarn_mix_to_weaving', { p_items: data.items.map(i => ({ batchId: i.key, weight: i.weight })), p_partner: data.partner, p_date: data.date });
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { id };
 });
