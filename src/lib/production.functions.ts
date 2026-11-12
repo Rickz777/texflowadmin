@@ -27,3 +27,12 @@ export const sendYarnMixToWeaving = createServerFn({ method: 'POST' }).middlewar
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { id };
 });
+
+const entriesSchema = z.object({ items: z.array(z.object({ fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster']), weight: z.number().positive().max(99999999999.999) })).min(1).max(50), partner: z.string().trim().min(1).max(200), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+export const receiveYarnEntries = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => entriesSchema.parse(input)).handler(async ({ data, context }) => {
+  const { error: initError } = await context.supabase.rpc('initialize_production_workspace');
+  if (initError) throw new Error('Não foi possível preparar seu estoque.');
+  const { error } = await context.supabase.rpc('receive_yarn_entries', { p_items: data.items, p_partner: data.partner, p_nf: data.nf, p_date: data.date });
+  if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
+  return { ok: true };
+});

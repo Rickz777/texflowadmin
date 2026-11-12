@@ -289,6 +289,10 @@ export type Database = {
         Returns: string
       }
       platform_has_owner: { Args: never; Returns: boolean }
+      receive_yarn_entries: {
+        Args: { p_date: string; p_items: Json; p_nf: string; p_partner: string }
+        Returns: undefined
+      }
       remove_workspace_member: {
         Args: { p_email: string; p_workspace: string }
         Returns: undefined

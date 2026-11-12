@@ -50,6 +50,13 @@
       "when": 1794524088324,
       "tag": "0006_company_loss_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794525025364,
+      "tag": "0007_yarn_multi_entry",
+      "breakpoints": true
     }
   ]
 }
