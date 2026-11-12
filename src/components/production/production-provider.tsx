@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type Context as ReactContext, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
@@ -8,7 +8,9 @@ import { demoBatches, materialTypes, type Batch } from '@/lib/production';
 import { sendYarnMix, transitionBatch, validateMovement, validateYarnMix, type YarnMixItem, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
 const initialDemo: ProductionBatch[] = demoBatches.map(b => ({ ...b, key: b.id, balance: b.stage === 'Fio' ? b.input : 0, nfWeight: 0, status: b.stage === 'Fio' ? 'Saldo disponível' : b.stage === 'Tecelagem' ? 'Em Produção' : b.stage === 'Tinturaria' ? 'Em Tingimento' : 'Disponível no Estoque', history: [] }));
 type ProductionContext = { batches: ProductionBatch[]; user: User | null; name: string; loading: boolean; error: string; canMove: boolean; sendMix: (items: YarnMixItem[], partner: string, date: string) => Promise<void>; save: (action: MovementAction, batch: ProductionBatch | null, values: MovementData) => Promise<void>; signOut: () => Promise<void>; refresh: () => void };
-const Context = createContext<ProductionContext | null>(null);
+// Keep one context object across hot reloads; a re-created context leaves pages outside the mounted provider.
+const contextStore = globalThis as typeof globalThis & { __productionContext?: ReactContext<ProductionContext | null> };
+const Context = contextStore.__productionContext ??= createContext<ProductionContext | null>(null);
 export function ProductionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [demo, setDemo] = useState(initialDemo);
