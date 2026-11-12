@@ -3,11 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { listProduction, saveProductionMovement } from '@/lib/production.functions';
-import { demoBatches, fabricTypes, type Batch } from '@/lib/production';
-import { transitionBatch, validateMovement, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
+import { listProduction, saveProductionMovement, sendYarnMixToWeaving } from '@/lib/production.functions';
+import { demoBatches, materialTypes, type Batch } from '@/lib/production';
+import { sendYarnMix, transitionBatch, validateMovement, validateYarnMix, type YarnMixItem, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
 const initialDemo: ProductionBatch[] = demoBatches.map(b => ({ ...b, key: b.id, balance: b.stage === 'Fio' ? b.input : 0, nfWeight: 0, status: b.stage === 'Fio' ? 'Saldo disponível' : b.stage === 'Tecelagem' ? 'Em Produção' : b.stage === 'Tinturaria' ? 'Em Tingimento' : 'Disponível no Estoque', history: [] }));
-type ProductionContext = { batches: ProductionBatch[]; user: User | null; name: string; loading: boolean; error: string; canMove: boolean; save: (action: MovementAction, batch: ProductionBatch | null, values: MovementData) => Promise<void>; signOut: () => Promise<void>; refresh: () => void };
+type ProductionContext = { batches: ProductionBatch[]; user: User | null; name: string; loading: boolean; error: string; canMove: boolean; sendMix: (items: YarnMixItem[], partner: string, date: string) => Promise<void>; save: (action: MovementAction, batch: ProductionBatch | null, values: MovementData) => Promise<void>; signOut: () => Promise<void>; refresh: () => void };
 const Context = createContext<ProductionContext | null>(null);
 export function ProductionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -16,6 +16,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const fetchProduction = useServerFn(listProduction);
   const saveMovement = useServerFn(saveProductionMovement);
+  const saveMix = useServerFn(sendYarnMixToWeaving);
   useEffect(() => {
     let alive = true;
     const updateUser = () => { void supabase.auth.getUser().then(({ data }) => { if (alive) { setUser(data.user); setReady(true); } }); };
@@ -27,7 +28,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [queryClient]);
   const query = useQuery({ queryKey: ['production', user?.id], queryFn: () => fetchProduction(), enabled: ready && !!user, staleTime: 0 });
-  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: fabricTypes.find(f => f === b.fabric) ?? fabricTypes[0], stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, date: b.movement_date.split('-').reverse().join('/'), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
+  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: materialTypes.find(f => f === b.fabric) ?? materialTypes[0], stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, date: b.movement_date.split('-').reverse().join('/'), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
   async function save(action: MovementAction, batch: ProductionBatch | null, values: MovementData) {
     validateMovement(action, batch, values);
     if (user) {
@@ -36,7 +37,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     } else {
       const id = crypto.randomUUID();
       setDemo(current => {
-        if (action === 'entry') return [{ key: id, id: `LT-${id.slice(0,8)}`, fabric: values.fabric ?? fabricTypes[0], partner: values.partner ?? '', stage: 'Fio', status: 'Saldo disponível', input: values.weight, balance: values.weight, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf: values.nf, date: values.date.split('-').reverse().join('/'), history: [{ action, nf: values.nf, date: values.date }] }, ...current];
+        if (action === 'entry') return [{ key: id, id: `LT-${id.slice(0,8)}`, fabric: values.fabric ?? materialTypes[0], partner: values.partner ?? '', stage: 'Fio', status: 'Saldo disponível', input: values.weight, balance: values.weight, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf: values.nf, date: values.date.split('-').reverse().join('/'), history: [{ action, nf: values.nf, date: values.date }] }, ...current];
         const source = current.find(b => b.key === batch?.key);
         if (!source) throw new Error('Lote não encontrado.');
         validateMovement(action, source, values);
@@ -45,7 +46,12 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
       });
     }
   }
+  async function sendMix(items: YarnMixItem[], partner: string, date: string) {
+    validateYarnMix(batches, items, partner, date);
+    if (user) { await saveMix({ data: { items, partner, date } }); await queryClient.invalidateQueries({ queryKey: ['production'] }); }
+    else setDemo(current => sendYarnMix(current, items, partner, date, crypto.randomUUID()));
+  }
   async function signOut() { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); setUser(null); setDemo(initialDemo); }
-  return <Context.Provider value={{ batches, user, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !query.data?.roles.length || !!query.data.roles.some(r => r.role === 'admin'), save, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ batches, user, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !query.data?.roles.length || !!query.data.roles.some(r => r.role === 'admin'), save, sendMix, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
 }
 export function useProduction() { const value = useContext(Context); if (!value) throw new Error('ProductionProvider ausente'); return value; }

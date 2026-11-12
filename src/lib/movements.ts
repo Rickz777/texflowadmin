@@ -2,6 +2,32 @@ import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
 export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[] };
 export type MovementData = { weight: number; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
+export type YarnMixItem = { key: string; weight: number };
+/** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */
+export function validateYarnMix(batches: ProductionBatch[], items: YarnMixItem[], partner: string, date: string) {
+  if (!items.length) throw new Error('Adicione pelo menos um fio.');
+  if (!partner.trim()) throw new Error('Informe a tecelagem.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))) throw new Error('Informe uma data válida.');
+  if (new Set(items.map(i => i.key)).size !== items.length) throw new Error('Cada lote de fio só pode aparecer uma vez na mistura.');
+  let total = 0;
+  for (const item of items) {
+    const b = batches.find(x => x.key === item.key);
+    if (!b || b.stage !== 'Fio') throw new Error('Escolha um lote de fio disponível.');
+    if (!Number.isFinite(item.weight) || item.weight <= 0) throw new Error('Informe um peso maior que zero para cada fio.');
+    if (item.weight > b.balance) throw new Error(`O lote ${b.id} tem apenas ${b.balance} kg disponíveis.`);
+    if (date < b.date.split('/').reverse().join('-')) throw new Error(`A data não pode anteceder a entrada do lote ${b.id}.`);
+    total += item.weight;
+  }
+  return Math.round(total * 1000) / 1000;
+}
+/** Simulação: debita cada lote de fio e cria um lote de tecelagem com o peso total e as NFs herdadas. */
+export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], partner: string, date: string, id: string): ProductionBatch[] {
+  const total = validateYarnMix(batches, items, partner, date);
+  const sources = items.map(i => batches.find(b => b.key === i.key)!);
+  const nf = [...new Set(sources.map(b => b.nf))].join(' + ');
+  const woven: ProductionBatch = { key: id, id: `TC-${id.slice(0,8)}`, fabric: 'Mistura de fios', partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }] };
+  return [woven, ...batches.map(b => { const i = items.find(x => x.key === b.key); return i ? { ...b, balance: Math.round((b.balance - i.weight) * 1000) / 1000 } : b; })];
+}
 export function batchWeight(b: ProductionBatch) { return b.stage === 'Fio' ? b.balance : b.stage === 'Estoque final' ? b.status === 'Aguardando Pesagem' ? b.nfWeight : b.final : b.stage === 'Tinturaria' ? b.raw : b.input; }
 export function activeStock(batches: ProductionBatch[]) { return batches.filter(b => b.stage === 'Estoque final' && b.status === 'Disponível no Estoque').reduce((sum, b) => sum + b.final, 0); }
 export function validateMovement(action: MovementAction, b: ProductionBatch | null, data: MovementData) {
