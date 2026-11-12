@@ -35,5 +35,5 @@ use the editor.
 - Use one shared production shell and table across separate TanStack content routes to keep navigation and filtering consistent.
 - Keep the proposed SQL and architecture in docs, explicitly unapplied; tenant-scoped roles belong in a separate membership table to prevent privilege escalation.
 - Share production state through a root provider; signed-in reads and writes use authenticated server functions, while signed-out simulations never enter Cloud.
-- New accounts may initialize only their own empty workspace; existing workspace membership and roles cannot be self-assigned.
+- Three-level access: a single platform owner (first claim only) creates companies and their admins; company admins add members by email (invites accepted on first verified sign-in); accounts never self-create companies or self-assign roles.
 - Weaving shipments are yarn mixes: one atomic RPC debits every source yarn lot and creates one weaving lot whose input (total sent) is the base for the final loss.
