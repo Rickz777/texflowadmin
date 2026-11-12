@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArquiteturaRouteImport } from './routes/arquitetura'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FiosRouteImport } from './routes/fios'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RolosRouteImport } from './routes/rolos'
 import { Route as TecelagemRouteImport } from './routes/tecelagem'
 import { Route as TinturariaRouteImport } from './routes/tinturaria'
@@ -33,6 +35,11 @@ const ArquiteturaRoute = ArquiteturaRouteImport.update({
   path: '/arquitetura',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FiosRoute = FiosRouteImport.update({
   id: '/fios',
   path: '/fios',
@@ -41,6 +48,11 @@ const FiosRoute = FiosRouteImport.update({
 const RelatoriosRoute = RelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RolosRoute = RolosRouteImport.update({
@@ -63,8 +75,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
   '/tecelagem': typeof TecelagemRoute
   '/tinturaria': typeof TinturariaRoute
@@ -73,8 +87,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
   '/tecelagem': typeof TecelagemRoute
   '/tinturaria': typeof TinturariaRoute
@@ -84,8 +100,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/arquitetura': typeof ArquiteturaRoute
+  '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
   '/relatorios': typeof RelatoriosRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
   '/tecelagem': typeof TecelagemRoute
   '/tinturaria': typeof TinturariaRoute
@@ -96,8 +114,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquitetura'
+    | '/auth'
     | '/fios'
     | '/relatorios'
+    | '/reset-password'
     | '/rolos'
     | '/tecelagem'
     | '/tinturaria'
@@ -106,8 +126,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquitetura'
+    | '/auth'
     | '/fios'
     | '/relatorios'
+    | '/reset-password'
     | '/rolos'
     | '/tecelagem'
     | '/tinturaria'
@@ -116,8 +138,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/arquitetura'
+    | '/auth'
     | '/fios'
     | '/relatorios'
+    | '/reset-password'
     | '/rolos'
     | '/tecelagem'
     | '/tinturaria'
@@ -127,8 +151,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   ArquiteturaRoute: typeof ArquiteturaRoute
+  AuthRoute: typeof AuthRoute
   FiosRoute: typeof FiosRoute
   RelatoriosRoute: typeof RelatoriosRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   RolosRoute: typeof RolosRoute
   TecelagemRoute: typeof TecelagemRoute
   TinturariaRoute: typeof TinturariaRoute
@@ -157,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArquiteturaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fios': {
       id: '/fios'
       path: '/fios'
@@ -169,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/relatorios'
       fullPath: '/relatorios'
       preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rolos': {
@@ -199,8 +239,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   ArquiteturaRoute: ArquiteturaRoute,
+  AuthRoute: AuthRoute,
   FiosRoute: FiosRoute,
   RelatoriosRoute: RelatoriosRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   RolosRoute: RolosRoute,
   TecelagemRoute: TecelagemRoute,
   TinturariaRoute: TinturariaRoute,

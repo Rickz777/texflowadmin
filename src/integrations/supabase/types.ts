@@ -14,13 +14,204 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      production_batches: {
+        Row: {
+          balance: number
+          code: string
+          color: string
+          created_at: string
+          fabric: string
+          final: number
+          id: string
+          input: number
+          movement_date: string
+          nf: string
+          nf_weight: number
+          parent_id: string | null
+          partner: string
+          raw: number
+          rolls: number
+          stage: string
+          status: string
+          workspace_id: string
+        }
+        Insert: {
+          balance?: number
+          code: string
+          color?: string
+          created_at?: string
+          fabric: string
+          final?: number
+          id?: string
+          input: number
+          movement_date?: string
+          nf: string
+          nf_weight?: number
+          parent_id?: string | null
+          partner: string
+          raw?: number
+          rolls?: number
+          stage: string
+          status: string
+          workspace_id: string
+        }
+        Update: {
+          balance?: number
+          code?: string
+          color?: string
+          created_at?: string
+          fabric?: string
+          final?: number
+          id?: string
+          input?: number
+          movement_date?: string
+          nf?: string
+          nf_weight?: number
+          parent_id?: string | null
+          partner?: string
+          raw?: number
+          rolls?: number
+          stage?: string
+          status?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_batches_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "production_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_batches_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "production_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      production_movements: {
+        Row: {
+          action: string
+          actor: string
+          after_data: Json
+          batch_id: string
+          before_data: Json | null
+          created_at: string
+          id: string
+          nf: string
+          workspace_id: string
+        }
+        Insert: {
+          action: string
+          actor: string
+          after_data: Json
+          batch_id: string
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          nf: string
+          workspace_id: string
+        }
+        Update: {
+          action?: string
+          actor?: string
+          after_data?: Json
+          batch_id?: string
+          before_data?: Json | null
+          created_at?: string
+          id?: string
+          nf?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_movements_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "production_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "production_movements_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "production_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      production_workspaces: {
+        Row: {
+          id: string
+          name: string
+        }
+        Insert: {
+          id?: string
+          name?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string
+          display_name: string
+          id: string
+        }
+        Insert: {
+          avatar_url?: string
+          display_name?: string
+          id: string
+        }
+        Update: {
+          avatar_url?: string
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "production_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      initialize_production_workspace: { Args: never; Returns: string }
+      move_production_batch: {
+        Args: { p_action: string; p_batch_id: string; p_data: Json }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
