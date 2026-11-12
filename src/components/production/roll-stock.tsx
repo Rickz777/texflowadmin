@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Scissors } from 'lucide-react';
-import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,12 +34,13 @@ function DispatchDialog({ batch, onClose }: { batch: ProductionBatch; onClose: (
   const [cut, setCut] = useState('');
   const [date, setDate] = useState(today());
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const n = Number(rolls);
   let preview = ''; try { if (rolls) preview = `${kg(dispatchWeight(batch, n))} kg`; } catch (e) { preview = (e as Error).message; }
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true);
-    try { await dispatch(batch, n, cut, date); toast.success(`${n} rolos baixados para ${cut.trim()}.`); onClose(); }
-    catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
+    e.preventDefault(); setBusy(true); setError('');
+    try { await dispatch(batch, n, cut, date); onClose(); }
+    catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   return <Dialog open onOpenChange={o => { if (!o) onClose(); }}><DialogContent>
     <DialogTitle>Dar baixa para corte</DialogTitle>
@@ -50,6 +50,7 @@ function DispatchDialog({ batch, onClose }: { batch: ProductionBatch; onClose: (
       <div className="space-y-1.5"><Label htmlFor="cut-dest">Corte de destino</Label><Input id="cut-dest" required maxLength={200} placeholder="Ex.: Corte 15 / Oficina Maria" value={cut} onChange={e => setCut(e.target.value)} className="h-12"/></div>
       <div className="space-y-1.5"><Label htmlFor="cut-date">Data</Label><Input id="cut-date" type="date" required value={date} onChange={e => setDate(e.target.value)} className="h-12"/></div>
       <div className="rounded-md border border-border bg-muted p-3 text-sm">Peso a abater: <strong>{preview || '—'}</strong></div>
+      {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
       <Button type="submit" size="lg" className="h-12 w-full text-base font-semibold" disabled={busy}><Scissors/>Confirmar baixa</Button>
     </form>
   </DialogContent></Dialog>;
