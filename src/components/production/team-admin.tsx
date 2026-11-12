@@ -2,9 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Building2, Crown, ImagePlus, Trash2, UserPlus } from 'lucide-react';
+import { Building2, ChevronRight, Crown, ImagePlus, Layers3, Trash2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { CompanyMark } from './shell';
 import { claimPlatformOwner, createCompany, getTeamOverview, inviteMember, removeMember, setCompanyLogo, setCompanyLossLimit } from '@/lib/team.functions';
 import { useProduction } from './production-provider';
 type Company = Awaited<ReturnType<typeof getTeamOverview>>['companies'][number];
@@ -40,14 +41,42 @@ function CreateCompany({ busy, onCreate }: { busy: boolean; onCreate: (n: string
 function CompanyCard({ company, busy, run }: { company: Company; busy: boolean; run: (fn: () => Promise<unknown>, ok: string) => Promise<void> }) {
   const invite = useServerFn(inviteMember); const remove = useServerFn(removeMember); const saveLogo = useServerFn(setCompanyLogo); const saveLimit = useServerFn(setCompanyLossLimit);
   const [limit, setLimit] = useState(String(company.lossLimit).replace('.', ','));
+  const [staged, setStaged] = useState('');
+  const preview = staged || company.logo;
   async function submitLimit(e: FormEvent) { e.preventDefault(); const n = Number(limit.replace(',', '.')); await run(async () => { if (!Number.isFinite(n) || n <= 0 || n > 100) throw new Error('Informe uma tolerância entre 0,01% e 100%.'); await saveLimit({ data: { workspaceId: company.id, limit: n } }); }, 'Tolerância de quebra atualizada.'); }
-  async function pickLogo(file: File | undefined) { if (!file) return; await run(async () => { if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new Error('Use uma imagem PNG, JPG, WEBP ou SVG.'); if (file.size > 5_000_000) throw new Error('A imagem deve ter até 5 MB.'); await saveLogo({ data: { workspaceId: company.id, logo: await shrinkLogo(file) } }); }, 'Logotipo atualizado.'); }
+  async function pickLogo(file: File | undefined) {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { setMsg('Use uma imagem PNG, JPG, WEBP ou SVG.'); return; }
+    if (file.size > 5_000_000) { setMsg('A imagem deve ter até 5 MB.'); return; }
+    try { setStaged(await shrinkLogo(file)); } catch { setMsg('Não foi possível ler a imagem. Escolha outro arquivo.'); }
+  }
+  async function confirmLogo() { await run(async () => { await saveLogo({ data: { workspaceId: company.id, logo: staged } }); setStaged(''); }, 'Logotipo atualizado.'); }
+  async function dropLogo() { setStaged(''); await run(() => saveLogo({ data: { workspaceId: company.id, logo: '' } }), 'Logotipo removido.'); }
   const [email, setEmail] = useState(''); const [role, setRole] = useState<'admin'|'viewer'>('viewer');
   async function submit(e: FormEvent) { e.preventDefault(); await run(() => invite({ data: { workspaceId: company.id, email, role } }), 'Membro adicionado.'); setEmail(''); }
-  return <div className="mt-5 rounded-md border border-border p-4"><div className="flex flex-wrap items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted">{company.logo ? <img src={company.logo} alt={`Logotipo ${company.name}`} className="h-full w-full object-contain"/> : <Building2 size={22} className="text-muted-foreground"/>}</span><h3 className="min-w-0 flex-1 truncate font-semibold">{company.name}</h3><span className="flex gap-2"><Button asChild size="sm" variant="outline" disabled={busy}><label className="cursor-pointer"><ImagePlus size={16}/>{company.logo ? 'Trocar logotipo' : 'Enviar logotipo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={e => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }}/></label></Button>{company.logo && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => saveLogo({ data: { workspaceId: company.id, logo: '' } }), 'Logotipo removido.')}>Remover</Button>}</span></div>
+  return <div className="mt-5 rounded-md border border-border p-4"><div className="flex flex-wrap items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted">{company.logo ? <img src={company.logo} alt={`Logotipo ${company.name}`} className="h-full w-full object-contain"/> : <Building2 size={22} className="text-muted-foreground"/>}</span><h3 className="min-w-0 flex-1 truncate font-semibold">{company.name}</h3><span className="flex gap-2"><Button asChild size="sm" variant="outline" disabled={busy}><label className="cursor-pointer"><ImagePlus size={16}/>{company.logo ? 'Trocar logotipo' : 'Enviar logotipo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={e => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }}/></label></Button>{company.logo && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void dropLogo()}>Remover</Button>}</span></div>
+    {preview && <LogoPreview logo={preview} name={company.name} staged={!!staged}/>}
+    {staged && <div className="preview-actions"><Button size="sm" disabled={busy} onClick={() => void confirmLogo()}>Salvar logotipo</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setStaged('')}>Cancelar</Button></div>}
     <form onSubmit={submitLimit} className="mt-4 flex flex-wrap items-end gap-3"><label className="field w-44">Tolerância de quebra (%)<Input required inputMode="decimal" value={limit} onChange={e => setLimit(e.target.value)}/></label><Button size="sm" variant="outline" disabled={busy}>Salvar tolerância</Button><p className="basis-full text-xs text-muted-foreground">Lotes com quebra acima desse valor aparecem em alerta.</p></form>
     <ul className="mt-3 divide-y divide-border">{company.members.map(m => <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span className="break-all">{m.email || 'Sem e-mail'}{m.me && ' (você)'}</span><span className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{roleLabel(m.role)}{m.pending && ' · aguardando primeiro acesso'}</span>{!m.me && <Button size="icon" variant="ghost" aria-label={`Remover ${m.email}`} disabled={busy} onClick={() => void run(() => remove({ data: { workspaceId: company.id, email: m.email } }), 'Acesso removido.')}><Trash2 size={16}/></Button>}</span></li>)}</ul>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] mt-4 items-end"><label className="field">E-mail do membro<Input required type="email" value={email} onChange={e => setEmail(e.target.value)}/></label><label className="field">Perfil<select className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={role} onChange={e => setRole(e.target.value as 'admin'|'viewer')}><option value="viewer">Visualizador</option><option value="admin">Administrador</option></select></label><Button disabled={busy}><UserPlus size={16}/>Adicionar</Button></form>
+  </div>;
+}
+function LogoPreview({ logo, name, staged }: { logo: string; name: string; staged: boolean }) {
+  return <div className="logo-preview">
+    <p className="logo-preview-title">{staged ? 'Prévia do novo logotipo — confira antes de salvar' : 'Prévia do logotipo atual'}</p>
+    <div className="logo-preview-grid">
+      <div className="preview-frame">
+        <p className="preview-frame-label">Barra lateral</p>
+        <div className="brand"><span className="brand-mark"><Layers3 size={20}/></span><span className="min-w-0 truncate">TexFlow</span><span className="brand-badge">Admin</span></div>
+        <div className="workspace"><div className="flex min-w-0 items-center gap-2 font-semibold"><CompanyMark logo={logo} name={name} size={28}/><span className="min-w-0 truncate" title={name}>{name}</span></div><p className="mt-2 text-[10px] text-muted-foreground">Estoque da sua malharia</p></div>
+      </div>
+      <div className="preview-frame">
+        <p className="preview-frame-label">Topo da tela</p>
+        <div className="breadcrumb min-w-0"><CompanyMark logo={logo} name={name} size={24}/><span className="min-w-0 max-w-48 truncate" title={name}>{name}</span><ChevronRight size={12}/><span className="font-semibold text-foreground">Visão geral</span></div>
+      </div>
+    </div>
+    <p className="preview-note">Assim aparece para quem entrar nessa empresa.</p>
   </div>;
 }
 
