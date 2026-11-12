@@ -268,3 +268,16 @@ td small { display:block; color:var(--muted-foreground); margin-top:4px; font-si
 .batch-card.needs-action { border-left:4px solid var(--primary); }
 @media (max-width:760px) { .batch-cards { display:grid; gap:10px; } .batch-cards + .table-scroll { display:none; } .search-field { width:100%; } .search-field input { min-height:40px; } }
 @media (max-width:1100px) { .app-sidebar { padding-left:12px; padding-right:12px; } .brand { font-size:18px; gap:6px; padding:0 4px; } .brand-badge { font-size:9px; padding:2px 5px; } }
+
+/* Logotipo: prévia fiel da barra lateral e do topo antes de salvar */
+.logo-preview { margin-top:16px; border:1px solid var(--border); border-radius:7px; background:var(--muted); padding:16px; }
+.logo-preview-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.1px; color:var(--muted-foreground); }
+.logo-preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:12px; }
+.preview-frame { background:var(--card); border:1px solid var(--border); border-radius:7px; padding:14px 12px; min-width:0; }
+.preview-frame-label { font-size:10px; font-weight:600; color:var(--muted-foreground); margin-bottom:10px; }
+.preview-frame .brand { padding:0; font-size:18px; }
+.preview-frame .workspace { margin:16px 0 0; padding-top:12px; }
+.preview-frame .breadcrumb { padding:8px 0; }
+.preview-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.preview-note { font-size:11px; color:var(--muted-foreground); margin-top:10px; }
+@media (max-width:760px) { .logo-preview { padding:12px; } .preview-frame { padding:12px 10px; } }

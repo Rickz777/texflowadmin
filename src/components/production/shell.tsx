@@ -37,6 +37,6 @@ export function exportCsv(rows: Record<string, string | number>[], name: string)
   const csv = '\uFEFF' + [keys.map(escape).join(';'), ...rows.map(row => keys.map(key => escape(row[key])).join(';'))].join('\n');
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   const link = document.createElement('a'); link.href = url; link.download = name; link.click(); URL.revokeObjectURL(url);
-}function CompanyMark({ logo, name, size }: { logo: string; name: string; size: number }) {
+}export function CompanyMark({ logo, name, size }: { logo: string; name: string; size: number }) {
   return logo ? <img src={logo} alt={`Logotipo ${name}`} width={size} height={size} className="shrink-0 rounded object-contain bg-card" style={{ width: size, height: size }}/> : <Factory size={16} className="shrink-0"/>;
 }
