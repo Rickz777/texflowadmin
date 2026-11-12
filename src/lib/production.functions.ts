@@ -8,10 +8,10 @@ export const listProduction = createServerFn({ method: 'POST' }).middleware([req
     context.supabase.from('production_movements').select('batch_id,action,nf,created_at').order('created_at').limit(1000),
     context.supabase.from('profiles').select('display_name,avatar_url').eq('id', context.userId).maybeSingle(),
     context.supabase.from('user_roles').select('role,workspace_id').eq('user_id',context.userId),
-    context.supabase.from('production_workspaces').select('id,name'),
+    context.supabase.from('production_workspaces').select('id,name,logo'),
   ]);
   if (batches.error || movements.error || profile.error || roles.error) throw new Error('Não foi possível consultar o estoque. Tente novamente.');
-  return { batches: batches.data ?? [], movements: movements.data ?? [], profile: profile.data, roles: roles.data ?? [], companyName: (() => { const r = roles.data?.slice().sort((a,b) => Number(b.role==='admin')-Number(a.role==='admin'))[0]; return workspaces.data?.find(w => w.id === r?.workspace_id)?.name ?? ''; })() };
+  return { batches: batches.data ?? [], movements: movements.data ?? [], profile: profile.data, roles: roles.data ?? [], ...(() => { const r = roles.data?.slice().sort((a,b) => Number(b.role==='admin')-Number(a.role==='admin'))[0]; const w = workspaces.data?.find(x => x.id === r?.workspace_id); return { companyName: w?.name ?? '', companyLogo: w?.logo ?? '' }; })() };
 });
 const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','warehouse','weigh']), batchId: z.string().uuid().nullable(), values: z.object({ weight: z.number().positive().max(99999999999.999), finalWeight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), partner: z.string().trim().max(200).optional(), fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster','Algodão fio 26','Algodão fio 30','Suedine','Peruana','Moletom']).optional() }) });
 export const saveProductionMovement = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => movementSchema.parse(input)).handler(async ({ data, context }) => {
