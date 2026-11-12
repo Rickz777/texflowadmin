@@ -42,19 +42,21 @@ function CompanyCard({ company, busy, run }: { company: Company; busy: boolean; 
   const invite = useServerFn(inviteMember); const remove = useServerFn(removeMember); const saveLogo = useServerFn(setCompanyLogo); const saveLimit = useServerFn(setCompanyLossLimit);
   const [limit, setLimit] = useState(String(company.lossLimit).replace('.', ','));
   const [staged, setStaged] = useState('');
+  const [logoMsg, setLogoMsg] = useState('');
   const preview = staged || company.logo;
   async function submitLimit(e: FormEvent) { e.preventDefault(); const n = Number(limit.replace(',', '.')); await run(async () => { if (!Number.isFinite(n) || n <= 0 || n > 100) throw new Error('Informe uma tolerância entre 0,01% e 100%.'); await saveLimit({ data: { workspaceId: company.id, limit: n } }); }, 'Tolerância de quebra atualizada.'); }
   async function pickLogo(file: File | undefined) {
     if (!file) return;
-    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { setMsg('Use uma imagem PNG, JPG, WEBP ou SVG.'); return; }
-    if (file.size > 5_000_000) { setMsg('A imagem deve ter até 5 MB.'); return; }
-    try { setStaged(await shrinkLogo(file)); } catch { setMsg('Não foi possível ler a imagem. Escolha outro arquivo.'); }
+    if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) { setLogoMsg('Use uma imagem PNG, JPG, WEBP ou SVG.'); return; }
+    if (file.size > 5_000_000) { setLogoMsg('A imagem deve ter até 5 MB.'); return; }
+    try { setLogoMsg(''); setStaged(await shrinkLogo(file)); } catch { setLogoMsg('Não foi possível ler a imagem. Escolha outro arquivo.'); }
   }
   async function confirmLogo() { await run(async () => { await saveLogo({ data: { workspaceId: company.id, logo: staged } }); setStaged(''); }, 'Logotipo atualizado.'); }
   async function dropLogo() { setStaged(''); await run(() => saveLogo({ data: { workspaceId: company.id, logo: '' } }), 'Logotipo removido.'); }
   const [email, setEmail] = useState(''); const [role, setRole] = useState<'admin'|'viewer'>('viewer');
   async function submit(e: FormEvent) { e.preventDefault(); await run(() => invite({ data: { workspaceId: company.id, email, role } }), 'Membro adicionado.'); setEmail(''); }
   return <div className="mt-5 rounded-md border border-border p-4"><div className="flex flex-wrap items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted">{company.logo ? <img src={company.logo} alt={`Logotipo ${company.name}`} className="h-full w-full object-contain"/> : <Building2 size={22} className="text-muted-foreground"/>}</span><h3 className="min-w-0 flex-1 truncate font-semibold">{company.name}</h3><span className="flex gap-2"><Button asChild size="sm" variant="outline" disabled={busy}><label className="cursor-pointer"><ImagePlus size={16}/>{company.logo ? 'Trocar logotipo' : 'Enviar logotipo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={e => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }}/></label></Button>{company.logo && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void dropLogo()}>Remover</Button>}</span></div>
+    {logoMsg && <p role="alert" className="mt-3 text-xs font-medium text-destructive">{logoMsg}</p>}
     {preview && <LogoPreview logo={preview} name={company.name} staged={!!staged}/>}
     {staged && <div className="preview-actions"><Button size="sm" disabled={busy} onClick={() => void confirmLogo()}>Salvar logotipo</Button><Button size="sm" variant="outline" disabled={busy} onClick={() => setStaged('')}>Cancelar</Button></div>}
     <form onSubmit={submitLimit} className="mt-4 flex flex-wrap items-end gap-3"><label className="field w-44">Tolerância de quebra (%)<Input required inputMode="decimal" value={limit} onChange={e => setLimit(e.target.value)}/></label><Button size="sm" variant="outline" disabled={busy}>Salvar tolerância</Button><p className="basis-full text-xs text-muted-foreground">Lotes com quebra acima desse valor aparecem em alerta.</p></form>
