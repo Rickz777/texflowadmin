@@ -8,7 +8,6 @@ describe('Movimentações produtivas',()=>{
   it('retorno da tinturaria aguarda pesagem sem compor saldo ativo',()=>{const b=transitionBatch({...batch,stage:'Tinturaria',raw:970},'warehouse',{...data,weight:960});expect(b.status).toBe('Aguardando Pesagem');expect(b.nfWeight).toBe(960);expect(activeStock([b])).toBe(0);});
   it('peso real confirmado passa a compor saldo e impede segunda pesagem',()=>{const pending={...batch,stage:'Estoque final' as const,status:'Aguardando Pesagem',raw:970,nfWeight:960};const b=transitionBatch(pending,'weigh',{...data,weight:950});expect(b.status).toBe('Disponível no Estoque');expect(activeStock([b])).toBe(950);expect(()=>transitionBatch(b,'weigh',data)).toThrow();});
   it('não aceita volume fracionário de rolos',()=>{expect(()=>validateMovement('warehouse',{...batch,stage:'Tinturaria'},{...data,rolls:1.5})).toThrow();});
-});
   it('soma 180 kg de algodão + 20 kg de elastano = 200 kg enviados e debita cada lote',()=>{const a={...batch,key:'a',fabric:'Fio de Algodão' as const,nf:'NF-A'};const e={...batch,key:'e',fabric:'Fio de Elastano' as const,nf:'NF-E',balance:300};const r=sendYarnMix([a,e],[{key:'a',weight:180},{key:'e',weight:20}],'Tecelagem X','2026-11-12','00000000-aaaa');expect(r[0].input).toBe(200);expect(r[0].nf).toBe('NF-A + NF-E');expect(r.find(b=>b.key==='a')?.balance).toBe(820);expect(r.find(b=>b.key==='e')?.balance).toBe(280);});
   it('recusa fio acima do saldo do lote na mistura',()=>{expect(()=>validateYarnMix([batch],[{key:'test',weight:1001}],'T','2026-11-12')).toThrow();});
 });
