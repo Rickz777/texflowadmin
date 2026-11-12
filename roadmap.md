@@ -6,7 +6,8 @@
 - [x] Verificar navegação, filtros e cálculo no navegador.
 
 # Movimentação entre etapas
-- [ ] Acesso seguro, nome/perfil e isolamento de estoques no Cloud.
-- [ ] Transferências transacionais, saldos e histórico de NFs.
-- [ ] Botões, modais e status das quatro etapas; cálculo de pesagem ao vivo.
-- [ ] Verificar regras e fluxo completo autenticado no navegador.
+- [x] Acesso seguro, nome/perfil e isolamento de estoques no Cloud.
+- [x] Transferências transacionais, saldos e histórico de NFs.
+- [x] Botões, modais e status das quatro etapas; cálculo de pesagem ao vivo.
+- [x] Testes das regras e fluxo completo de simulação em desktop e celular.
+- [ ] Verificar gravação e leitura pelo fluxo autenticado: bloqueado pela ausência de contas; necessário primeiro cadastro/login.

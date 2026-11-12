@@ -1,7 +1,7 @@
 import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
 export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[] };
-export type MovementData = { weight: number; rolls?: number; partner?: string; fabric?: Batch['fabric']; nf: string; date: string };
+export type MovementData = { weight: number; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
 export function batchWeight(b: ProductionBatch) { return b.stage === 'Fio' ? b.balance : b.stage === 'Estoque final' ? b.status === 'Aguardando Pesagem' ? b.nfWeight : b.final : b.stage === 'Tinturaria' ? b.raw : b.input; }
 export function activeStock(batches: ProductionBatch[]) { return batches.filter(b => b.stage === 'Estoque final' && b.status === 'Disponível no Estoque').reduce((sum, b) => sum + b.final, 0); }
 export function validateMovement(action: MovementAction, b: ProductionBatch | null, data: MovementData) {
