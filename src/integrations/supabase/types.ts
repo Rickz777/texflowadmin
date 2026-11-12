@@ -165,18 +165,24 @@ export type Database = {
         Row: {
           id: string
           logo: string | null
+          logo_align: string
+          logo_scale: number
           loss_limit: number
           name: string
         }
         Insert: {
           id?: string
           logo?: string | null
+          logo_align?: string
+          logo_scale?: number
           loss_limit?: number
           name?: string
         }
         Update: {
           id?: string
           logo?: string | null
+          logo_align?: string
+          logo_scale?: number
           loss_limit?: number
           name?: string
         }
@@ -291,10 +297,17 @@ export type Database = {
         Args: { p_date: string; p_items: Json; p_partner: string }
         Returns: string
       }
-      set_company_logo: {
-        Args: { p_logo: string; p_workspace: string }
-        Returns: undefined
-      }
+      set_company_logo:
+        | { Args: { p_logo: string; p_workspace: string }; Returns: undefined }
+        | {
+            Args: {
+              p_align?: string
+              p_logo: string
+              p_scale?: number
+              p_workspace: string
+            }
+            Returns: undefined
+          }
       set_company_loss_limit: {
         Args: { p_limit: number; p_workspace: string }
         Returns: undefined
