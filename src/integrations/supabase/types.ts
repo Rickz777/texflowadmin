@@ -35,6 +35,8 @@ export type Database = {
           code: string
           color: string
           created_at: string
+          dispatched_kg: number
+          dispatched_rolls: number
           fabric: string
           final: number
           id: string
@@ -56,6 +58,8 @@ export type Database = {
           code: string
           color?: string
           created_at?: string
+          dispatched_kg?: number
+          dispatched_rolls?: number
           fabric: string
           final?: number
           id?: string
@@ -77,6 +81,8 @@ export type Database = {
           code?: string
           color?: string
           created_at?: string
+          dispatched_kg?: number
+          dispatched_rolls?: number
           fabric?: string
           final?: number
           id?: string
@@ -276,6 +282,15 @@ export type Database = {
       create_company: {
         Args: { p_admin_email: string; p_name: string }
         Returns: string
+      }
+      dispatch_rolls_to_cut: {
+        Args: {
+          p_batch_id: string
+          p_cut: string
+          p_date: string
+          p_rolls: number
+        }
+        Returns: number
       }
       edit_production_batch: {
         Args: { p_batch_id: string; p_data: Json }
