@@ -36,6 +36,13 @@
       "when": 1794522595816,
       "tag": "0004_platform_companies_members",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794523717098,
+      "tag": "0005_company_logo",
+      "breakpoints": true
     }
   ]
 }
