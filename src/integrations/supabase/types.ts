@@ -164,14 +164,17 @@ export type Database = {
       production_workspaces: {
         Row: {
           id: string
+          logo: string | null
           name: string
         }
         Insert: {
           id?: string
+          logo?: string | null
           name?: string
         }
         Update: {
           id?: string
+          logo?: string | null
           name?: string
         }
         Relationships: []
@@ -284,6 +287,10 @@ export type Database = {
       send_yarn_mix_to_weaving: {
         Args: { p_date: string; p_items: Json; p_partner: string }
         Returns: string
+      }
+      set_company_logo: {
+        Args: { p_logo: string; p_workspace: string }
+        Returns: undefined
       }
     }
     Enums: {

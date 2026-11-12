@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Building2, Crown, Trash2, UserPlus } from 'lucide-react';
+import { Building2, Crown, ImagePlus, Trash2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { claimPlatformOwner, createCompany, getTeamOverview, inviteMember, removeMember } from '@/lib/team.functions';
+import { claimPlatformOwner, createCompany, getTeamOverview, inviteMember, removeMember, setCompanyLogo } from '@/lib/team.functions';
 import { useProduction } from './production-provider';
 type Company = Awaited<ReturnType<typeof getTeamOverview>>['companies'][number];
 const roleLabel = (r: string) => r === 'admin' ? 'Administrador' : 'Visualizador';
@@ -38,11 +38,23 @@ function CreateCompany({ busy, onCreate }: { busy: boolean; onCreate: (n: string
   return <section className="border-t border-border py-6"><h2 className="flex gap-2 items-center font-semibold text-sm"><Crown size={18}/>Nova empresa</h2><form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] mt-4 items-end"><label className="field">Nome da empresa<Input required minLength={2} value={name} onChange={e => setName(e.target.value)}/></label><label className="field">E-mail do administrador<Input required type="email" value={email} onChange={e => setEmail(e.target.value)}/></label><Button disabled={busy}>Criar empresa</Button></form></section>;
 }
 function CompanyCard({ company, busy, run }: { company: Company; busy: boolean; run: (fn: () => Promise<unknown>, ok: string) => Promise<void> }) {
-  const invite = useServerFn(inviteMember); const remove = useServerFn(removeMember);
+  const invite = useServerFn(inviteMember); const remove = useServerFn(removeMember); const saveLogo = useServerFn(setCompanyLogo);
+  async function pickLogo(file: File | undefined) { if (!file) return; await run(async () => { if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type)) throw new Error('Use uma imagem PNG, JPG, WEBP ou SVG.'); if (file.size > 5_000_000) throw new Error('A imagem deve ter até 5 MB.'); await saveLogo({ data: { workspaceId: company.id, logo: await shrinkLogo(file) } }); }, 'Logotipo atualizado.'); }
   const [email, setEmail] = useState(''); const [role, setRole] = useState<'admin'|'viewer'>('viewer');
   async function submit(e: FormEvent) { e.preventDefault(); await run(() => invite({ data: { workspaceId: company.id, email, role } }), 'Membro adicionado.'); setEmail(''); }
-  return <div className="mt-5 rounded-md border border-border p-4"><h3 className="font-semibold">{company.name}</h3>
+  return <div className="mt-5 rounded-md border border-border p-4"><div className="flex flex-wrap items-center gap-3"><span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted">{company.logo ? <img src={company.logo} alt={`Logotipo ${company.name}`} className="h-full w-full object-contain"/> : <Building2 size={22} className="text-muted-foreground"/>}</span><h3 className="min-w-0 flex-1 truncate font-semibold">{company.name}</h3><span className="flex gap-2"><Button asChild size="sm" variant="outline" disabled={busy}><label className="cursor-pointer"><ImagePlus size={16}/>{company.logo ? 'Trocar logotipo' : 'Enviar logotipo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="sr-only" onChange={e => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }}/></label></Button>{company.logo && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void run(() => saveLogo({ data: { workspaceId: company.id, logo: '' } }), 'Logotipo removido.')}>Remover</Button>}</span></div>
     <ul className="mt-3 divide-y divide-border">{company.members.map(m => <li key={m.email} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span className="break-all">{m.email || 'Sem e-mail'}{m.me && ' (você)'}</span><span className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{roleLabel(m.role)}{m.pending && ' · aguardando primeiro acesso'}</span>{!m.me && <Button size="icon" variant="ghost" aria-label={`Remover ${m.email}`} disabled={busy} onClick={() => void run(() => remove({ data: { workspaceId: company.id, email: m.email } }), 'Acesso removido.')}><Trash2 size={16}/></Button>}</span></li>)}</ul>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] mt-4 items-end"><label className="field">E-mail do membro<Input required type="email" value={email} onChange={e => setEmail(e.target.value)}/></label><label className="field">Perfil<select className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={role} onChange={e => setRole(e.target.value as 'admin'|'viewer')}><option value="viewer">Visualizador</option><option value="admin">Administrador</option></select></label><Button disabled={busy}><UserPlus size={16}/>Adicionar</Button></form>
   </div>;
+}
+
+async function shrinkLogo(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('Não foi possível ler a imagem.')); i.src = url; });
+    const scale = Math.min(1, 256 / Math.max(img.naturalWidth || 256, img.naturalHeight || 256));
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round((img.naturalWidth || 256) * scale)); c.height = Math.max(1, Math.round((img.naturalHeight || 256) * scale));
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  } finally { URL.revokeObjectURL(url); }
 }
