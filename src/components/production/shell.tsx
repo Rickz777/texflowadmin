@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Activity, Bell, Boxes, ChevronRight, CircleHelp, Droplets, Factory, FileText, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useProduction } from './production-provider';
 import { Button } from '@/components/ui/button';
 const navigation = [
   { to: '/', label: 'Visão geral', icon: LayoutDashboard },
@@ -11,6 +12,7 @@ const navigation = [
   { to: '/relatorios', label: 'Quebra e rendimento', icon: Activity },
 ] as const;
 export function Shell({ title, children }: { title: string; children: ReactNode }) {
+  const { user, name, loading, error, refresh } = useProduction();
   return <div className="app-layout">
     <aside className="app-sidebar">
       <Link to="/" className="brand"><span className="brand-mark"><Layers3 size={23}/></span> trama<span className="text-primary">.</span></Link>
@@ -18,9 +20,9 @@ export function Shell({ title, children }: { title: string; children: ReactNode 
       <nav aria-label="Navegação principal">{navigation.map(({ to, label, icon: Icon }) => <Link key={to} to={to} activeOptions={{ exact: true }} className="nav-link" activeProps={{ className: 'nav-link active' }}><Icon/>{label}</Link>)}</nav>
       <p className="nav-label">Organização</p>
       <nav aria-label="Organização"><Link to="/admin" className="nav-link" activeProps={{ className: 'nav-link active' }}><Settings2/>Administração</Link><Link to="/arquitetura" className="nav-link" activeProps={{ className: 'nav-link active' }}><FileText/>Documentação técnica</Link></nav>
-      <div className="sidebar-bottom"><div className="workspace"><div className="flex items-center gap-2 font-semibold"><Factory size={16}/> Malharia modelo</div><p className="mt-2 text-[10px] text-muted-foreground">Ambiente de demonstração</p></div><Link to="/arquitetura" className="nav-link"><CircleHelp/>Central de informações<ChevronRight className="ml-auto"/></Link><div className="demo-note px-3"><ShieldCheck size={13}/> Protótipo · sem dados reais</div></div>
+      <div className="sidebar-bottom"><div className="workspace"><div className="flex items-center gap-2 font-semibold"><Factory size={16}/> {name}</div><p className="mt-2 text-[10px] text-muted-foreground">{user ? 'Estoque da sua malharia' : 'Ambiente de simulação'}</p></div><Link to="/arquitetura" className="nav-link"><CircleHelp/>Central de informações<ChevronRight className="ml-auto"/></Link><div className="demo-note px-3"><ShieldCheck size={13}/> {user ? 'Acesso seguro' : 'Simulação · sem gravação'}</div></div>
     </aside>
-    <div className="min-w-0"><header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={12}/><span className="font-semibold text-foreground">{title}</span></div><div className="flex items-center gap-5"><span className="demo-note"><span className="h-1.5 w-1.5 rounded-full bg-success"/>Demonstração</span><Button variant="ghost" size="icon" asChild title="Alertas de produção"><Link to="/relatorios"><Bell size={18}/></Link></Button><span className="h-6 border-l border-border"/><div className="flex items-center gap-10"><div className="user-name text-xs"><strong className="block text-[11px]">Malharia modelo</strong><span className="text-[10px] text-muted-foreground">Visualização do MVP</span></div><span className="avatar">MM</span></div></div></header><main className="page-content">{children}</main></div>
+    <div className="min-w-0"><header className="topbar"><div className="breadcrumb"><span>Workspace</span><ChevronRight size={12}/><span className="font-semibold text-foreground">{title}</span></div><div className="flex items-center gap-5"><span className="demo-note"><span className="h-1.5 w-1.5 rounded-full bg-success"/>{user ? 'Cloud conectado' : 'Simulação'}</span><Button variant="ghost" size="icon" asChild title="Alertas de produção"><Link to="/relatorios"><Bell size={18}/></Link></Button><span className="h-6 border-l border-border"/><div className="flex items-center gap-10"><div className="user-name text-xs"><strong className="block text-[11px] max-w-40 truncate">{name}</strong><span className="text-[10px] text-muted-foreground">{user ? 'Conta conectada' : 'Dados de exemplo'}</span></div><Button asChild variant="outline" size="sm"><Link to="/auth">{user ? 'Minha conta' : 'Entrar'}</Link></Button></div></div></header><main className="page-content">{loading && <p className="text-sm text-muted-foreground mb-4">Carregando estoque…</p>}{error && <div role="alert" className="mb-4 text-destructive">{error}<Button variant="link" onClick={refresh}>Tentar novamente</Button></div>}{children}</main></div>
   </div>;
 }
 export function PageHeading({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {

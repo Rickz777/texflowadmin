@@ -30,7 +30,9 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Application architecture
-- Keep this initial delivery a clearly labeled, read-only frontend prototype; real stock operations require authenticated transactional persistence before being exposed.
+- Keep signed-out movements explicitly session-only simulations; real movements require authenticated Cloud RPC transactions with row locks and server-checked workspace membership.
 - Keep production calculations in a browser-safe domain module with tests so previews and future server operations share the same formulas.
 - Use one shared production shell and table across separate TanStack content routes to keep navigation and filtering consistent.
 - Keep the proposed SQL and architecture in docs, explicitly unapplied; tenant-scoped roles belong in a separate membership table to prevent privilege escalation.
+- Share production state through a root provider; signed-in reads and writes use authenticated server functions, while signed-out simulations never enter Cloud.
+- New accounts may initialize only their own empty workspace; existing workspace membership and roles cannot be self-assigned.

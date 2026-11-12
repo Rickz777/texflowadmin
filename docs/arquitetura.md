@@ -2,8 +2,16 @@
 
 ## Entrega e limites
 Modelagem SQL, ERD, arquitetura, função de cálculo com testes e protótipo navegável.
-Os parceiros, NFs, lotes e a série histórica são fictícios. Não há autenticação,
-usuários reais, gravação de movimentações ou banco conectado nesta etapa.
+Os parceiros, NFs, lotes e a série histórica da simulação são fictícios.
+Lovable Cloud agora mantém perfis, estoques isolados e movimentações autenticadas.
+Sem login, as alterações são simulações apenas em memória e se perdem ao recarregar.
+Novas contas começam com estoque vazio; cada conta pode abrir sua própria malharia.
+Remessas parciais de fio criam lotes filhos; retornos subsequentes encerram o lote inteiro.
+Os retornos da tinturaria ficam pendentes e só integram o saldo após pesagem física.
+As operações bloqueiam a origem, validam papel/etapa e gravam histórico de NFs na mesma transação.
+O schema SQL abaixo permanece uma proposta histórica não aplicada; o schema operacional
+está nas migrações do Cloud. Gestão compartilhada de usuários e retornos parciais por ordem
+permanecem fora desta implementação.
 O nome Trama é uma sugestão de marca, não foi fornecido pelo solicitante.
 
 ## Stack recomendada
