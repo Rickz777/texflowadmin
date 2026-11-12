@@ -28,7 +28,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [queryClient]);
   const query = useQuery({ queryKey: ['production', user?.id], queryFn: () => fetchProduction(), enabled: ready && !!user, staleTime: 0 });
-  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: materialTypes.find(f => f === b.fabric) ?? materialTypes[0], stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, date: b.movement_date.split('-').reverse().join('/'), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
+  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: materialTypes.find(f => f === b.fabric) ?? 'Fio de Algodão', stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, date: b.movement_date.split('-').reverse().join('/'), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
   async function save(action: MovementAction, batch: ProductionBatch | null, values: MovementData) {
     validateMovement(action, batch, values);
     if (user) {
@@ -37,7 +37,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     } else {
       const id = crypto.randomUUID();
       setDemo(current => {
-        if (action === 'entry') return [{ key: id, id: `LT-${id.slice(0,8)}`, fabric: values.fabric ?? materialTypes[0], partner: values.partner ?? '', stage: 'Fio', status: 'Saldo disponível', input: values.weight, balance: values.weight, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf: values.nf, date: values.date.split('-').reverse().join('/'), history: [{ action, nf: values.nf, date: values.date }] }, ...current];
+        if (action === 'entry') return [{ key: id, id: `LT-${id.slice(0,8)}`, fabric: values.fabric ?? 'Fio de Algodão', partner: values.partner ?? '', stage: 'Fio', status: 'Saldo disponível', input: values.weight, balance: values.weight, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf: values.nf, date: values.date.split('-').reverse().join('/'), history: [{ action, nf: values.nf, date: values.date }] }, ...current];
         const source = current.find(b => b.key === batch?.key);
         if (!source) throw new Error('Lote não encontrado.');
         validateMovement(action, source, values);
