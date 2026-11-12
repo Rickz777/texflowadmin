@@ -1,7 +1,7 @@
 import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
 export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[] };
-export type MovementData = { weight: number; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
+export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
 export type YarnMixItem = { key: string; weight: number };
 /** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */
 export function validateYarnMix(batches: ProductionBatch[], items: YarnMixItem[], partner: string, date: string) {
@@ -35,6 +35,7 @@ export function validateMovement(action: MovementAction, b: ProductionBatch | nu
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date))) throw new Error('Informe uma data válida.');
   if (!Number.isFinite(data.weight) || data.weight <= 0) throw new Error('Informe um peso maior que zero.');
   if (action === 'entry' || action === 'weaving' || action === 'dyeing') { if (!data.partner?.trim()) throw new Error('Informe o parceiro.'); }
+  if (action === 'warehouse' && (!Number.isFinite(data.finalWeight) || (data.finalWeight ?? 0) <= 0)) throw new Error('Informe o peso real da balança.');
   if (action === 'entry') return;
   if (!b) throw new Error('Lote não encontrado.');
   const previous = b.date.split('/').reverse().join('-');
@@ -48,8 +49,8 @@ export function validateMovement(action: MovementAction, b: ProductionBatch | nu
 export function transitionBatch(b: ProductionBatch, action: MovementAction, data: MovementData): ProductionBatch {
   validateMovement(action, b, data);
   const next = { ...b, nf: data.nf.trim(), date: data.date.split('-').reverse().join('/'), history: [...b.history, { action, nf: data.nf.trim(), date: data.date }] };
-  if (action === 'dyeing') return { ...next, stage: 'Tinturaria', status: 'Em Tingimento', raw: data.weight, rolls: data.rolls ?? 0, fabric: data.fabric ?? b.fabric, partner: data.partner ?? b.partner };
-  if (action === 'warehouse') return { ...next, stage: 'Estoque final', status: 'Aguardando Pesagem', nfWeight: data.weight, final: 0, rolls: data.rolls ?? 0 };
+  if (action === 'dyeing') return { ...next, stage: 'Tinturaria', status: 'Em Tingimento', raw: b.input, rolls: data.rolls ?? 0, fabric: data.fabric ?? b.fabric, partner: data.partner ?? b.partner };
+  if (action === 'warehouse') return { ...next, stage: 'Estoque final', status: 'Disponível no Estoque', nfWeight: data.weight, final: data.finalWeight ?? 0, rolls: data.rolls ?? 0 };
   if (action === 'weigh') { calculateLoss(b.input, b.raw, data.weight); return { ...next, status: 'Disponível no Estoque', final: data.weight, rolls: data.rolls ?? 0 }; }
   throw new Error('Transição inválida.');
 }
