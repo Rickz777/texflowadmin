@@ -4,7 +4,7 @@ import { Shell, PageHeading } from './shell';
 import { calculateFinalLoss, kg, percent } from '@/lib/production';
 
 export function LossPage() {
-  const [values, setValues] = useState({ yarn: '1000', final: '950', limit: '4' });
+  const [values, setValues] = useState({ yarn: '1000', final: '950', limit: String(lossLimit) });
   let result: ReturnType<typeof calculateFinalLoss> | null = null;
   let error = '';
   try {
