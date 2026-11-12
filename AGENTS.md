@@ -37,3 +37,4 @@ use the editor.
 - Share production state through a root provider; signed-in reads and writes use authenticated server functions, while signed-out simulations never enter Cloud.
 - Three-level access: a single platform owner (first claim only) creates companies and their admins; company admins add members by email (invites accepted on first verified sign-in); accounts never self-create companies or self-assign roles.
 - Weaving shipments are yarn mixes: one atomic RPC debits every source yarn lot and creates one weaving lot whose input (total sent) is the base for the final loss.
+- Roll dispatches to cutting are tracked as cumulative dispatched rolls/kg on the stock lot (average kg per roll, last dispatch takes the exact remainder), so the final loss stays based on the original weighed total; dispatched lots cannot be edited or undone.
