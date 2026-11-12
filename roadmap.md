@@ -15,5 +15,5 @@
 # Notas fiscais e quebra final
 - [x] NF 1 herdada na remessa à tecelagem; NF 2 e NF 3 digitadas nas etapas seguintes.
 - [x] Quebra única na pesagem do barracão: fio enviado − peso da balança, em kg e %.
-- [x] Página "Quebra e rendimento"简化: só fio enviado, peso do barracão e limite de alerta.
+- [x] Página "Quebra e rendimento" simplificada: só fio enviado, peso do barracão e limite de alerta.
 - [x] Testes da quebra final e conferência da página no navegador.
