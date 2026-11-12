@@ -1,6 +1,6 @@
 import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
-export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[]; previous?: ProductionBatch; mix?: YarnMixItem[] };
+export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
 export type YarnMixItem = { key: string; weight: number };
 /** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */
@@ -29,7 +29,24 @@ export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], pa
   return [woven, ...batches.map(b => { const i = items.find(x => x.key === b.key); return i ? { ...b, balance: Math.round((b.balance - i.weight) * 1000) / 1000 } : b; })];
 }
 export function batchWeight(b: ProductionBatch) { return b.stage === 'Fio' ? b.balance : b.stage === 'Estoque final' ? b.status === 'Aguardando Pesagem' ? b.nfWeight : b.final : b.stage === 'Tinturaria' ? b.raw : b.input; }
-export function activeStock(batches: ProductionBatch[]) { return batches.filter(b => b.stage === 'Estoque final' && b.status === 'Disponível no Estoque').reduce((sum, b) => sum + b.final, 0); }
+export function activeStock(batches: ProductionBatch[]) { return batches.filter(b => b.stage === 'Estoque final' && b.status === 'Disponível no Estoque').reduce((sum, b) => sum + stockLeft(b).kg, 0); }
+/** Saldo restante de um lote no barracão, descontadas as baixas para corte. */
+export function stockLeft(b: ProductionBatch) { const rolls = b.rolls - (b.dispatchedRolls ?? 0); const kgLeft = Math.round((b.final - (b.dispatchedKg ?? 0)) * 1000) / 1000; return { rolls, kg: kgLeft, average: rolls > 0 ? Math.round(kgLeft / rolls * 1000) / 1000 : 0 }; }
+/** Peso abatido na baixa pelo peso médio por rolo; a última baixa leva o saldo exato. */
+export function dispatchWeight(b: ProductionBatch, rolls: number) {
+  const left = stockLeft(b);
+  if (b.stage !== 'Estoque final' || b.status !== 'Disponível no Estoque') throw new Error('Este lote não está disponível no estoque.');
+  if (!Number.isInteger(rolls) || rolls <= 0) throw new Error('Informe uma quantidade inteira de rolos maior que zero.');
+  if (rolls > left.rolls) throw new Error(`Restam apenas ${left.rolls} rolos neste lote.`);
+  return rolls === left.rolls ? left.kg : Math.round(left.kg * rolls / left.rolls * 1000) / 1000;
+}
+export function dispatchRolls(batches: ProductionBatch[], key: string, rolls: number, cut: string, date: string): ProductionBatch[] {
+  const b = batches.find(x => x.key === key); if (!b) throw new Error('Lote não encontrado.');
+  if (!cut.trim()) throw new Error('Informe o corte de destino.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < b.date.split('/').reverse().join('-')) throw new Error('Informe uma data válida, a partir da entrada no estoque.');
+  const amount = dispatchWeight(b, rolls);
+  return batches.map(x => x.key === key ? { ...x, dispatchedRolls: (x.dispatchedRolls ?? 0) + rolls, dispatchedKg: Math.round(((x.dispatchedKg ?? 0) + amount) * 1000) / 1000, history: [...x.history, { action: 'cut', nf: cut.trim(), date }] } : x);
+}
 export function validateMovement(action: MovementAction, b: ProductionBatch | null, data: MovementData) {
   if (!data.nf.trim()) throw new Error('Informe a nota fiscal.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || !Number.isFinite(Date.parse(data.date))) throw new Error('Informe uma data válida.');
@@ -84,6 +101,7 @@ export function editBatch(batches: ProductionBatch[], key: string, d: EditData):
 }
 /** Explica o que "Desfazer" fará, ou lança erro quando não é permitido. */
 export function undoDescription(batches: ProductionBatch[], b: ProductionBatch) {
+  if ((b.dispatchedRolls ?? 0) > 0) throw new Error('Este lote já teve rolos baixados para corte e não pode ser desfeito.');
   if (b.stage === 'Fio') { if (used(b) || batches.some(x => x.mix?.some(i => i.key === b.key))) throw new Error('Este fio já foi usado em uma remessa para a tecelagem. Desfaça a remessa antes de excluir.'); return 'O lote de fio será excluído do estoque.'; }
   if (b.stage === 'Tecelagem') return 'A remessa será cancelada e os kg de fio voltam para os lotes de origem.';
   if (b.stage === 'Tinturaria') return 'O envio para a tinturaria será desfeito e o lote volta para a Tecelagem.';

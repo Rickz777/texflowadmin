@@ -3,11 +3,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { listProduction, saveProductionMovement, sendYarnMixToWeaving, receiveYarnEntries, editProductionBatch, undoProductionBatch } from '@/lib/production.functions';
+import { listProduction, saveProductionMovement, sendYarnMixToWeaving, receiveYarnEntries, editProductionBatch, undoProductionBatch, dispatchRollsToCut } from '@/lib/production.functions';
 import { demoBatches, materialTypes, type Batch } from '@/lib/production';
-import { editBatch, undoBatch, type EditData, sendYarnMix, transitionBatch, validateMovement, validateYarnMix, type YarnMixItem, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
+import { dispatchRolls, editBatch, undoBatch, type EditData, sendYarnMix, transitionBatch, validateMovement, validateYarnMix, type YarnMixItem, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
 const initialDemo: ProductionBatch[] = demoBatches.map(b => ({ ...b, key: b.id, balance: b.stage === 'Fio' ? b.input : 0, nfWeight: 0, status: b.stage === 'Fio' ? 'Saldo disponível' : b.stage === 'Tecelagem' ? 'Em Produção' : b.stage === 'Tinturaria' ? 'Em Tingimento' : 'Disponível no Estoque', history: [] }));
-type ProductionContext = { batches: ProductionBatch[]; user: User | null; name: string; company: string; logo: string; logoScale: number; logoAlign: 'left'|'center'|'right'; lossLimit: number; loading: boolean; error: string; canMove: boolean; sendMix: (items: YarnMixItem[], partner: string, date: string) => Promise<void>; receiveEntries: (items: { fabric: 'Fio de Algodão'|'Fio de Elastano'|'Fio de Poliéster'; weight: number }[], partner: string, nf: string, date: string) => Promise<void>; edit: (batch: ProductionBatch, values: EditData) => Promise<void>; undo: (batch: ProductionBatch) => Promise<void>; save: (action: MovementAction, batch: ProductionBatch | null, values: MovementData) => Promise<void>; signOut: () => Promise<void>; refresh: () => void };
+type ProductionContext = { batches: ProductionBatch[]; user: User | null; name: string; company: string; logo: string; logoScale: number; logoAlign: 'left'|'center'|'right'; lossLimit: number; loading: boolean; error: string; canMove: boolean; sendMix: (items: YarnMixItem[], partner: string, date: string) => Promise<void>; receiveEntries: (items: { fabric: 'Fio de Algodão'|'Fio de Elastano'|'Fio de Poliéster'; weight: number }[], partner: string, nf: string, date: string) => Promise<void>; edit: (batch: ProductionBatch, values: EditData) => Promise<void>; undo: (batch: ProductionBatch) => Promise<void>; dispatch: (batch: ProductionBatch, rolls: number, cut: string, date: string) => Promise<void>; save: (action: MovementAction, batch: ProductionBatch | null, values: MovementData) => Promise<void>; signOut: () => Promise<void>; refresh: () => void };
 // Keep one context object across hot reloads; a re-created context leaves pages outside the mounted provider.
 const contextStore = globalThis as typeof globalThis & { __productionContext?: ReactContext<ProductionContext | null> };
 const Context = contextStore.__productionContext ??= createContext<ProductionContext | null>(null);
@@ -27,6 +27,12 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     if (user) { await saveEdit({ data: { batchId: batch.key, values: values as never } }); await queryClient.invalidateQueries({ queryKey: ['production'] }); }
     else setDemo(current => editBatch(current, batch.key, values));
   }
+  const saveCut = useServerFn(dispatchRollsToCut);
+  async function dispatch(batch: ProductionBatch, rolls: number, cut: string, date: string) {
+    dispatchRolls(batches, batch.key, rolls, cut, date);
+    if (user) { await saveCut({ data: { batchId: batch.key, rolls, cut, date } }); await queryClient.invalidateQueries({ queryKey: ['production'] }); }
+    else setDemo(current => dispatchRolls(current, batch.key, rolls, cut, date));
+  }
   async function undo(batch: ProductionBatch) {
     if (user) { await saveUndo({ data: { batchId: batch.key } }); await queryClient.invalidateQueries({ queryKey: ['production'] }); }
     else { undoBatch(batches, batch.key); setDemo(current => undoBatch(current, batch.key)); }
@@ -42,7 +48,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [queryClient]);
   const query = useQuery({ queryKey: ['production', user?.id], queryFn: () => fetchProduction(), enabled: ready && !!user, staleTime: 0 });
-  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: materialTypes.find(f => f === b.fabric) ?? 'Fio de Algodão', stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, date: b.movement_date.split('-').reverse().join('/'), mix: (Array.isArray(b.yarn_mix) ? b.yarn_mix as { batchId: string; weight: number }[] : []).map(i => ({ key: i.batchId, weight: Number(i.weight) })), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
+  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: materialTypes.find(f => f === b.fabric) ?? 'Fio de Algodão', stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, dispatchedRolls: b.dispatched_rolls, dispatchedKg: Number(b.dispatched_kg), date: b.movement_date.split('-').reverse().join('/'), mix: (Array.isArray(b.yarn_mix) ? b.yarn_mix as { batchId: string; weight: number }[] : []).map(i => ({ key: i.batchId, weight: Number(i.weight) })), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
   async function save(action: MovementAction, batch: ProductionBatch | null, values: MovementData) {
     validateMovement(action, batch, values);
     if (user) {
@@ -72,6 +78,6 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     else setDemo(current => [...items.map(i => { const id = crypto.randomUUID(); return { key: id, id: `LT-${id.slice(0,8)}`, fabric: i.fabric, partner: partner.trim(), stage: 'Fio' as const, status: 'Saldo disponível', input: i.weight, balance: i.weight, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf: nf.trim(), date: date.split('-').reverse().join('/'), history: [{ action: 'entry' as const, nf, date }] } as ProductionBatch; }), ...current]);
   }
   async function signOut() { await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); setUser(null); setDemo(initialDemo); }
-  return <Context.Provider value={{ batches, user, company: user ? (query.data?.companyName || 'Sem empresa vinculada') : 'Malharia modelo', logo: user ? (query.data?.companyLogo ?? '') : '', logoScale: user ? (query.data?.companyLogoScale ?? 1) : 1, logoAlign: user ? (query.data?.companyLogoAlign ?? 'center') : 'center', lossLimit: user ? (query.data?.lossLimit ?? 4) : 4, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !!query.data?.roles.some(r => r.role === 'admin'), save, edit, undo, sendMix, receiveEntries, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ batches, user, company: user ? (query.data?.companyName || 'Sem empresa vinculada') : 'Malharia modelo', logo: user ? (query.data?.companyLogo ?? '') : '', logoScale: user ? (query.data?.companyLogoScale ?? 1) : 1, logoAlign: user ? (query.data?.companyLogoAlign ?? 'center') : 'center', lossLimit: user ? (query.data?.lossLimit ?? 4) : 4, name: query.data?.profile?.display_name || user?.user_metadata?.['display_name'] || user?.email || 'Malharia modelo', loading: !ready || (!!user && query.isPending), error: query.error ? 'Não foi possível carregar o estoque.' : '', canMove: !user || !!query.data?.roles.some(r => r.role === 'admin'), save, edit, undo, dispatch, sendMix, receiveEntries, signOut, refresh: () => { void query.refetch(); } }}>{children}</Context.Provider>;
 }
 export function useProduction() { const value = useContext(Context); if (!value) throw new Error('ProductionProvider ausente'); return value; }
