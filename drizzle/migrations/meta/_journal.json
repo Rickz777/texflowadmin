@@ -43,6 +43,13 @@
       "when": 1794523717098,
       "tag": "0005_company_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794524088324,
+      "tag": "0006_company_loss_limit",
+      "breakpoints": true
     }
   ]
 }

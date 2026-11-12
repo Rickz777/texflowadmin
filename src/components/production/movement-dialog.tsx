@@ -9,7 +9,7 @@ import { type MovementAction, type ProductionBatch } from '@/lib/movements';
 import { useProduction } from './production-provider';
 export const movementLabels: Record<MovementAction,string> = { entry:'Registrar entrada de fio', weaving:'Enviar para Tecelagem', dyeing:'Registrar Retorno e Enviar para Tinturaria', warehouse:'Receber no Barracão (Estoque de Rolos)', weigh:'Pesar e Dar Entrada' };
 export function MovementDialog({ action, batch, onClose }: { action: MovementAction; batch: ProductionBatch | null; onClose: () => void }) {
-  const { save, user, batches: all, sendMix } = useProduction();
+  const { save, user, batches: all, sendMix, lossLimit } = useProduction();
   const yarnLots = all.filter(b => b.stage === 'Fio' && (b.balance > 0 || b.key === batch?.key));
   const [mix,setMix] = useState([{ key: batch?.key ?? '', weight: '' }]);
   const mixTotal = Math.round(mix.reduce((s,i) => s + (Number(i.weight) || 0), 0) * 1000) / 1000;
@@ -28,7 +28,7 @@ export function MovementDialog({ action, batch, onClose }: { action: MovementAct
   const weightLabel = action === 'entry' ? 'Peso de entrada (kg)' : action === 'weaving' ? 'Quantidade de fio a enviar (kg)' : action === 'dyeing' ? 'Peso total tecido (kg de malha crua)' : action === 'warehouse' ? 'Peso da NF da tinturaria (kg)' : 'Peso real da balança (kg)';
   let loss: ReturnType<typeof calculateFinalLoss> | null = null;
   const scaleWeight = action === 'warehouse' ? finalWeight : weight;
-  if ((action === 'weigh' || action === 'warehouse') && batch && scaleWeight.trim()) { try { loss = calculateFinalLoss(batch.input,Number(scaleWeight)); } catch { /* Invalid weight is shown by the form. */ } }
+  if ((action === 'weigh' || action === 'warehouse') && batch && scaleWeight.trim()) { try { loss = calculateFinalLoss(batch.input,Number(scaleWeight),lossLimit); } catch { /* Invalid weight is shown by the form. */ } }
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setBusy(true);
     try { if (action === 'weaving') await sendMix(mix.map(i => ({ key: i.key, weight: Number(i.weight) })), partner, date); else await save(action,batch,{ weight:Number(weight), finalWeight: action === 'warehouse' ? Number(finalWeight) : undefined, rolls:isRolls ? Number(rolls) : undefined, partner:isPartner ? partner : undefined, fabric, nf, date }); setSaved(true); } catch(e) { setError(e instanceof Error ? e.message : 'Não foi possível salvar. Tente novamente.'); } finally { setBusy(false); }

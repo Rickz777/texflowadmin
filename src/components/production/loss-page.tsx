@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useProduction } from './production-provider';
 import { CircleAlert, CheckCircle2, Calculator } from 'lucide-react';
 import { Shell, PageHeading } from './shell';
 import { calculateFinalLoss, kg, percent } from '@/lib/production';
 
 export function LossPage() {
-  const [values, setValues] = useState({ yarn: '1000', final: '950', limit: '4' });
+  const { lossLimit } = useProduction();
+  const [values, setValues] = useState({ yarn: '1000', final: '950', limit: String(lossLimit) });
+  useEffect(() => { setValues(v => ({ ...v, limit: String(lossLimit) })); }, [lossLimit]);
   let result: ReturnType<typeof calculateFinalLoss> | null = null;
   let error = '';
   try {

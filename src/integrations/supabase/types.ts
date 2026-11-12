@@ -165,16 +165,19 @@ export type Database = {
         Row: {
           id: string
           logo: string | null
+          loss_limit: number
           name: string
         }
         Insert: {
           id?: string
           logo?: string | null
+          loss_limit?: number
           name?: string
         }
         Update: {
           id?: string
           logo?: string | null
+          loss_limit?: number
           name?: string
         }
         Relationships: []
@@ -290,6 +293,10 @@ export type Database = {
       }
       set_company_logo: {
         Args: { p_logo: string; p_workspace: string }
+        Returns: undefined
+      }
+      set_company_loss_limit: {
+        Args: { p_limit: number; p_workspace: string }
         Returns: undefined
       }
     }
