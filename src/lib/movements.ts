@@ -1,6 +1,6 @@
 import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
-export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[] };
+export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[]; previous?: ProductionBatch; mix?: YarnMixItem[] };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
 export type YarnMixItem = { key: string; weight: number };
 /** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */
@@ -25,7 +25,7 @@ export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], pa
   const total = validateYarnMix(batches, items, partner, date);
   const sources = items.map(i => batches.find(b => b.key === i.key)!);
   const nf = [...new Set(sources.map(b => b.nf))].join(' + ');
-  const woven: ProductionBatch = { key: id, id: `TC-${id.slice(0,8)}`, fabric: 'Mistura de fios', partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }] };
+  const woven: ProductionBatch = { key: id, id: `TC-${id.slice(0,8)}`, fabric: 'Mistura de fios', partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }], mix: items };
   return [woven, ...batches.map(b => { const i = items.find(x => x.key === b.key); return i ? { ...b, balance: Math.round((b.balance - i.weight) * 1000) / 1000 } : b; })];
 }
 export function batchWeight(b: ProductionBatch) { return b.stage === 'Fio' ? b.balance : b.stage === 'Estoque final' ? b.status === 'Aguardando Pesagem' ? b.nfWeight : b.final : b.stage === 'Tinturaria' ? b.raw : b.input; }
@@ -48,9 +48,52 @@ export function validateMovement(action: MovementAction, b: ProductionBatch | nu
 }
 export function transitionBatch(b: ProductionBatch, action: MovementAction, data: MovementData): ProductionBatch {
   validateMovement(action, b, data);
-  const next = { ...b, nf: data.nf.trim(), date: data.date.split('-').reverse().join('/'), history: [...b.history, { action, nf: data.nf.trim(), date: data.date }] };
+  const next = { ...b, previous: b, nf: data.nf.trim(), date: data.date.split('-').reverse().join('/'), history: [...b.history, { action, nf: data.nf.trim(), date: data.date }] };
   if (action === 'dyeing') return { ...next, stage: 'Tinturaria', status: 'Em Tingimento', raw: b.input, rolls: data.rolls ?? 0, fabric: data.fabric ?? b.fabric, partner: data.partner ?? b.partner };
   if (action === 'warehouse') return { ...next, stage: 'Estoque final', status: 'Disponível no Estoque', nfWeight: data.weight, final: data.finalWeight ?? 0, rolls: data.rolls ?? 0 };
   if (action === 'weigh') { calculateLoss(b.input, b.raw, data.weight); return { ...next, status: 'Disponível no Estoque', final: data.weight, rolls: data.rolls ?? 0 }; }
   throw new Error('Transição inválida.');
+}
+export type EditData = { partner?: string; nf?: string; date?: string; fabric?: Batch['fabric']; weight?: number; rolls?: number; finalWeight?: number; nfWeight?: number };
+const used = (b: ProductionBatch) => Math.abs(b.balance - b.input) > 0.0005;
+/** Valida uma correção de lote: quais campos podem mudar depende da etapa. */
+export function validateEdit(b: ProductionBatch, d: EditData) {
+  if (d.date !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !Number.isFinite(Date.parse(d.date)))) throw new Error('Informe uma data válida.');
+  if (d.partner !== undefined && !d.partner.trim()) throw new Error('Informe o parceiro.');
+  if (d.nf !== undefined && !d.nf.trim()) throw new Error('Informe a nota fiscal.');
+  if (b.stage === 'Fio') {
+    if (d.weight !== undefined && (!Number.isFinite(d.weight) || d.weight <= 0)) throw new Error('Informe um peso maior que zero.');
+    if (used(b) && ((d.weight !== undefined && d.weight !== b.input) || (d.fabric !== undefined && d.fabric !== b.fabric))) throw new Error('Este fio já foi usado em uma remessa; peso e tipo não podem mudar. Desfaça a remessa antes.');
+  }
+  if ((b.stage === 'Tinturaria' || b.stage === 'Estoque final') && d.rolls !== undefined && (!Number.isInteger(d.rolls) || d.rolls <= 0)) throw new Error('Informe uma quantidade inteira de rolos maior que zero.');
+  if (b.stage === 'Estoque final') {
+    if (d.finalWeight !== undefined && (!Number.isFinite(d.finalWeight) || d.finalWeight <= 0)) throw new Error('Informe o peso real da balança.');
+    if (d.nfWeight !== undefined && (!Number.isFinite(d.nfWeight) || d.nfWeight < 0)) throw new Error('Peso da NF inválido.');
+  }
+}
+export function editBatch(batches: ProductionBatch[], key: string, d: EditData): ProductionBatch[] {
+  const b = batches.find(x => x.key === key); if (!b) throw new Error('Lote não encontrado.');
+  validateEdit(b, d);
+  const date = d.date ? d.date.split('-').reverse().join('/') : b.date;
+  let n: ProductionBatch = { ...b, date };
+  if (b.stage === 'Fio') n = { ...n, partner: d.partner?.trim() ?? b.partner, nf: d.nf?.trim() ?? b.nf, fabric: d.fabric ?? b.fabric, input: d.weight ?? b.input, balance: used(b) ? b.balance : d.weight ?? b.balance };
+  else if (b.stage === 'Tecelagem') n = { ...n, partner: d.partner?.trim() ?? b.partner };
+  else if (b.stage === 'Tinturaria') n = { ...n, partner: d.partner?.trim() ?? b.partner, nf: d.nf?.trim() ?? b.nf, rolls: d.rolls ?? b.rolls };
+  else n = { ...n, nf: d.nf?.trim() ?? b.nf, rolls: d.rolls ?? b.rolls, final: d.finalWeight ?? b.final, nfWeight: d.nfWeight ?? b.nfWeight };
+  return batches.map(x => x.key === key ? n : x);
+}
+/** Explica o que "Desfazer" fará, ou lança erro quando não é permitido. */
+export function undoDescription(batches: ProductionBatch[], b: ProductionBatch) {
+  if (b.stage === 'Fio') { if (used(b) || batches.some(x => x.mix?.some(i => i.key === b.key))) throw new Error('Este fio já foi usado em uma remessa para a tecelagem. Desfaça a remessa antes de excluir.'); return 'O lote de fio será excluído do estoque.'; }
+  if (b.stage === 'Tecelagem') return 'A remessa será cancelada e os kg de fio voltam para os lotes de origem.';
+  if (b.stage === 'Tinturaria') return 'O envio para a tinturaria será desfeito e o lote volta para a Tecelagem.';
+  return 'O recebimento no barracão será desfeito e o lote volta para a Tinturaria.';
+}
+export function undoBatch(batches: ProductionBatch[], key: string): ProductionBatch[] {
+  const b = batches.find(x => x.key === key); if (!b) throw new Error('Lote não encontrado.');
+  undoDescription(batches, b);
+  if (b.stage === 'Fio') return batches.filter(x => x.key !== key);
+  if (b.stage === 'Tecelagem') return batches.filter(x => x.key !== key).map(x => { const i = b.mix?.find(m => m.key === x.key); return i ? { ...x, balance: Math.round((x.balance + i.weight) * 1000) / 1000 } : x; });
+  if (!b.previous) throw new Error('Não há etapa anterior registrada para desfazer.');
+  return batches.map(x => x.key === key ? b.previous! : x);
 }

@@ -36,3 +36,15 @@ export const receiveYarnEntries = createServerFn({ method: 'POST' }).middleware(
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { ok: true };
 });
+
+const editSchema = z.object({ batchId: z.string().uuid(), values: z.object({ partner: z.string().trim().min(1).max(200).optional(), nf: z.string().trim().min(1).max(100).optional(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster']).optional(), weight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), finalWeight: z.number().positive().max(99999999999.999).optional(), nfWeight: z.number().min(0).max(99999999999.999).optional() }) });
+export const editProductionBatch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => editSchema.parse(input)).handler(async ({ data, context }) => {
+  const { error } = await context.supabase.rpc('edit_production_batch', { p_batch_id: data.batchId, p_data: data.values });
+  if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
+  return { ok: true };
+});
+export const undoProductionBatch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ batchId: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
+  const { error } = await context.supabase.rpc('undo_production_batch', { p_batch_id: data.batchId });
+  if (error) throw new Error(error.message);
+  return { ok: true };
+});
