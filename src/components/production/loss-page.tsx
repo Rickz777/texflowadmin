@@ -1,11 +1,59 @@
 import { useState } from 'react';
 import { CircleAlert, CheckCircle2, Calculator } from 'lucide-react';
 import { Shell, PageHeading } from './shell';
-import { calculateLoss, kg, percent } from '@/lib/production';
+import { calculateFinalLoss, kg, percent } from '@/lib/production';
+
 export function LossPage() {
-  const [values, setValues] = useState({ yarn: '1000', raw: '970', final: '950', limit: '4' });
-  let result: ReturnType<typeof calculateLoss> | null = null;
+  const [values, setValues] = useState({ yarn: '1000', final: '950', limit: '4' });
+  let result: ReturnType<typeof calculateFinalLoss> | null = null;
   let error = '';
-  try { if (Object.values(values).some(v => v.trim() === '')) throw new Error('Preencha todos os pesos e o limite.'); result = calculateLoss(Number(values.yarn), Number(values.raw), Number(values.final), Number(values.limit)); } catch (e) { error = e instanceof Error ? e.message : 'Informe valores válidos.'; }
-  return <Shell title="Quebra e rendimento"><PageHeading title="Quebra e rendimento" subtitle="Compare os pesos de cada etapa e acompanhe o rendimento real dos lotes."/><section className="data-panel max-w-4xl"><div className="panel-heading"><span className="flex items-center gap-2"><Calculator size={18}/>Simulador de rendimento</span><span className="demo-note">Cálculo sem alterar estoque</span></div><div className="field-grid mt-7">{[{ key: 'yarn', label: 'Fio enviado (kg)' }, { key: 'raw', label: 'Malha crua tecida (kg)' }, { key: 'final', label: 'Peso real na balança (kg)' }, { key: 'limit', label: 'Limite de alerta (%)' }].map(f => <label className="field" key={f.key}>{f.label}<input type="number" min={f.key === 'yarn' || f.key === 'raw' ? '0.001' : '0'} step="0.001" value={values[f.key as keyof typeof values]} onChange={e => setValues({ ...values, [f.key]: e.target.value })}/></label>)}</div>{error && <p role="alert" className="mt-5 text-destructive text-sm">{error}</p>}{result && <><div className="result-grid"><div className="text-xs text-muted-foreground">Quebra na tecelagem<strong className="text-foreground">{kg(result.weavingKg)} kg</strong><p className="mt-2">{percent(result.weavingPercent)}% do fio enviado</p>{result.weavingAlert && <p className="mt-2 text-warning">Acima do limite</p>}</div><div className="text-xs text-muted-foreground">Quebra no beneficiamento<strong className="text-foreground">{kg(result.dyeingKg)} kg</strong><p className="mt-2">{percent(result.dyeingPercent)}% da malha crua</p></div><div className="text-xs text-muted-foreground">Rendimento final<strong className="text-primary">{percent(result.yieldPercent)}%</strong><p className="mt-2">{kg(Number(values.final))} kg no barracão</p></div></div><div className={`mt-7 flex items-center gap-3 rounded-md p-4 ${result.totalAlert ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}`} role="status">{result.totalAlert ? <CircleAlert size={20}/> : <CheckCircle2 size={20}/>}<div className="text-sm font-semibold">Quebra total: {kg(result.totalKg)} kg ({percent(result.totalPercent)}%)<p className="text-xs font-normal mt-1">{result.totalAlert ? 'Perda acima' : 'Perda dentro'} do limite de {percent(Number(values.limit))}%.</p></div></div>{result.weightGain && <p role="alert" className="text-warning text-xs mt-4">Ganho de peso detectado. Verifique umidade, beneficiamento e aferição da balança.</p>}</>}</section><section className="mt-8 max-w-4xl"><h2 className="font-semibold text-sm">Critérios de cálculo</h2><div className="grid gap-4 mt-4 text-xs text-muted-foreground"><p>Quebra tecelagem = peso do fio enviado − peso da malha crua.</p><p>Quebra total = peso do fio enviado − peso real aferido no barracão.</p><p>Quebra (%) = (perda em kg ÷ peso inicial) × 100. Rendimento (%) = (peso final ÷ peso inicial) × 100.</p><p>O alerta é acionado somente quando a perda ultrapassa o limite. Valores negativos indicam ganho de peso.</p></div></section></Shell>;
+  try {
+    if (Object.values(values).some(v => v.trim() === '')) throw new Error('Preencha os dois pesos e o limite.');
+    result = calculateFinalLoss(Number(values.yarn), Number(values.final), Number(values.limit));
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'Informe valores válidos.';
+  }
+  return (
+    <Shell title="Quebra e rendimento">
+      <PageHeading title="Quebra e rendimento" subtitle="Compare o peso do fio enviado à tecelagem com o peso aferido no barracão." />
+      <section className="data-panel max-w-4xl">
+        <div className="panel-heading">
+          <span className="flex items-center gap-2"><Calculator size={18} />Simulador de quebra final</span>
+          <span className="demo-note">Cálculo sem alterar estoque</span>
+        </div>
+        <div className="field-grid mt-7">
+          {[{ key: 'yarn', label: 'Fio enviado à tecelagem (kg)', min: '0.001' }, { key: 'final', label: 'Peso final no barracão (kg)', min: '0' }, { key: 'limit', label: 'Limite de alerta (%)', min: '0' }].map(f => (
+            <label className="field" key={f.key}>
+              {f.label}
+              <input type="number" min={f.min} step="0.001" value={values[f.key as keyof typeof values]} onChange={e => setValues({ ...values, [f.key]: e.target.value })} />
+            </label>
+          ))}
+        </div>
+        {error && <p role="alert" className="mt-5 text-destructive text-sm">{error}</p>}
+        {result && <>
+          <div className="result-grid">
+            <div className="text-xs text-muted-foreground">Peso fio inicial<strong className="text-foreground">{kg(result.yarnKg)} kg</strong><p className="mt-2">Enviado à tecelagem</p></div>
+            <div className="text-xs text-muted-foreground">Peso final pronto<strong className="text-foreground">{kg(result.finalKg)} kg</strong><p className="mt-2">Aferido na balança do barracão</p></div>
+            <div className="text-xs text-muted-foreground">Quebra<strong className="text-primary">{kg(result.lossKg)} kg</strong><p className="mt-2">{percent(result.lossPercent)}% do fio enviado</p></div>
+          </div>
+          <div className={`mt-7 flex items-center gap-3 rounded-md p-4 ${result.alert ? 'bg-warning-soft text-warning' : 'bg-success-soft text-success'}`} role="status">
+            {result.alert ? <CircleAlert size={20} /> : <CheckCircle2 size={20} />}
+            <div className="text-sm font-semibold">
+              Quebra final: {kg(result.lossKg)} kg ({percent(result.lossPercent)}%)
+              <p className="text-xs font-normal mt-1">{result.alert ? 'Perda acima' : 'Perda dentro'} do limite de {percent(Number(values.limit))}%.</p>
+            </div>
+          </div>
+          {result.weightGain && <p role="alert" className="text-warning text-xs mt-4">Ganho de peso detectado. Verifique umidade e aferição da balança.</p>}
+        </>}
+      </section>
+      <section className="mt-8 max-w-4xl">
+        <h2 className="font-semibold text-sm">Critérios de cálculo</h2>
+        <div className="grid gap-4 mt-4 text-xs text-muted-foreground">
+          <p>Quebra (kg) = peso do fio enviado à tecelagem − peso final pesado na balança do barracão.</p>
+          <p>Quebra (%) = ((peso do fio enviado − peso final no barracão) ÷ peso do fio enviado) × 100.</p>
+          <p>O alerta é acionado somente quando a perda ultrapassa o limite. Valores negativos indicam ganho de peso.</p>
+        </div>
+      </section>
+    </Shell>
+  );
 }

@@ -11,3 +11,9 @@
 - [x] Botões, modais e status das quatro etapas; cálculo de pesagem ao vivo.
 - [x] Testes das regras e fluxo completo de simulação em desktop e celular.
 - [ ] Verificar gravação e leitura pelo fluxo autenticado: bloqueado pela ausência de contas; necessário primeiro cadastro/login.
+
+# Notas fiscais e quebra final
+- [x] NF 1 herdada na remessa à tecelagem; NF 2 e NF 3 digitadas nas etapas seguintes.
+- [x] Quebra única na pesagem do barracão: fio enviado − peso da balança, em kg e %.
+- [x] Página "Quebra e rendimento" simplificada: só fio enviado, peso do barracão e limite de alerta.
+- [x] Testes da quebra final e conferência da página no navegador.

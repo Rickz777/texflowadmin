@@ -83,15 +83,12 @@ posterior. Uma NF pode documentar vários artigos. O MVP não emite NF-e.
 - SQL propõe tabelas, privilégios e RLS. Não aplica credenciais ou autenticação.
 
 ## Fórmulas
-Quebra tecelagem (kg) = fio enviado − malha crua.
-Quebra tecelagem (%) = quebra tecelagem ÷ fio enviado × 100.
-Quebra beneficiamento (kg) = malha crua − balança final.
-Quebra beneficiamento (%) = quebra beneficiamento ÷ malha crua × 100.
-Quebra total (kg) = fio enviado − balança final.
-Quebra total (%) = quebra total ÷ fio enviado × 100.
-Rendimento (%) = balança final ÷ fio enviado × 100.
+Quebra final (kg) = fio enviado à tecelagem − peso final na balança do barracão.
+Quebra final (%) = (quebra final ÷ fio enviado à tecelagem) × 100.
 Alerta: perda estritamente maior que o limite configurável, referência 4%.
-A função TypeScript `calculateLoss` está incluída como entrega separada.
+Ganho de peso (peso final maior que o fio enviado) permanece sinalizado como divergência.
+Sem cálculos intermediários de quebra por etapa.
+A função TypeScript `calculateFinalLoss` está incluída como entrega separada.
 
 ## Rotas e wireframe
 - `/`: visão geral, saldos, fluxo, produção, alertas e movimentações recentes.
@@ -99,7 +96,7 @@ A função TypeScript `calculateLoss` está incluída como entrega separada.
 - `/tecelagem`: envios ativos e retorno de malha crua para tinturaria.
 - `/tinturaria`: acompanhamento e retorno de lotes beneficiados.
 - `/rolos`: saldo em kg e rolos, filtros por malha, lote/cor, detalhe e NF.
-- `/relatorios`: simulador de quebra e rendimento com limite de alerta.
+- `/relatorios`: simulador de quebra final entre o fio enviado à tecelagem e a balança do barracão.
 - `/admin`: especificação de usuários, papéis, parâmetros e auditoria.
 - `/arquitetura`: ERD, SQL, arquitetura e função TypeScript para download.
 
