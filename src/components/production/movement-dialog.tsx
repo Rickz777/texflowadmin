@@ -18,7 +18,7 @@ export function MovementDialog({ action, batch, onClose }: { action: MovementAct
   const [partner,setPartner] = useState('');
   const [nf,setNf] = useState(action === 'weaving' ? batch?.nf ?? '' : '');
   const [date,setDate] = useState(new Date().toLocaleDateString('sv-SE'));
-  const [fabric,setFabric] = useState<Material>(action === 'entry' ? yarnTypes[0] : batch?.fabric ?? fabricTypes[0]);
+  const [fabric,setFabric] = useState<Material>(action === 'entry' ? yarnTypes[0] : fabricTypes.find(f => f === batch?.fabric) ?? fabricTypes[0]);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [saved,setSaved] = useState(false);
