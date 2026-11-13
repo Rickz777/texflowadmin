@@ -1,7 +1,7 @@
 import { lotCode } from './production';
 import { calculateLoss, type Batch, type FabricType } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
-export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number };
+export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string; at?: string; kg?: number }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
 export type YarnMixItem = { key: string; weight: number };
 /** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */

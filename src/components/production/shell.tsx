@@ -10,6 +10,7 @@ const navigation = [
   { to: '/tinturaria', label: 'Tinturaria', icon: Droplets },
   { to: '/rolos', label: 'Estoque de rolos', icon: Layers3 },
   { to: '/relatorios', label: 'Quebra e rendimento', icon: Activity },
+  { to: '/historico', label: 'Histórico', icon: History },
 ] as const;
 export function Shell({ title, children }: { title: string; children: ReactNode }) {
   const { user, name, company, logo, logoScale, logoAlign, loading, error, refresh } = useProduction();

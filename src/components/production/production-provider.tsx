@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { listProduction, saveProductionMovement, sendYarnMixToWeaving, receiveYarnEntries, editProductionBatch, undoProductionBatch, dispatchRollsToCut } from '@/lib/production.functions';
+import { movementKg } from '@/lib/history';
 import { demoBatches, lotCode, type Batch, type FabricType } from '@/lib/production';
 import { dispatchRolls, editBatch, undoBatch, type EditData, sendYarnMix, transitionBatch, validateMovement, validateYarnMix, type YarnMixItem, type ProductionBatch, type MovementAction, type MovementData } from '@/lib/movements';
 const initialDemo: ProductionBatch[] = demoBatches.map(b => ({ ...b, key: b.id, balance: b.stage === 'Fio' ? b.input : 0, nfWeight: 0, status: b.stage === 'Fio' ? 'Saldo disponível' : b.stage === 'Tecelagem' ? 'Em Produção' : b.stage === 'Tinturaria' ? 'Em Tingimento' : 'Disponível no Estoque', history: [] }));
@@ -48,7 +49,7 @@ export function ProductionProvider({ children }: { children: ReactNode }) {
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, [queryClient]);
   const query = useQuery({ queryKey: ['production', user?.id], queryFn: () => fetchProduction(), enabled: ready && !!user, staleTime: 0 });
-  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: b.fabric, stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, dispatchedRolls: b.dispatched_rolls, dispatchedKg: Number(b.dispatched_kg), date: b.movement_date.split('-').reverse().join('/'), mix: (Array.isArray(b.yarn_mix) ? b.yarn_mix as { batchId: string; weight: number }[] : []).map(i => ({ key: i.batchId, weight: Number(i.weight) })), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10) })) })) : demo;
+  const batches: ProductionBatch[] = user ? (query.data?.batches ?? []).map(b => ({ ...b, key: b.id, id: b.code, fabric: b.fabric, stage: b.stage as Batch['stage'], nfWeight: b.nf_weight, dispatchedRolls: b.dispatched_rolls, dispatchedKg: Number(b.dispatched_kg), date: b.movement_date.split('-').reverse().join('/'), mix: (Array.isArray(b.yarn_mix) ? b.yarn_mix as { batchId: string; weight: number }[] : []).map(i => ({ key: i.batchId, weight: Number(i.weight) })), history: (query.data?.movements ?? []).filter(m => m.batch_id === b.id).map(m => ({ action: m.action, nf: m.nf, date: m.created_at.slice(0,10), at: m.created_at, kg: movementKg(m.action, m.before_data as Record<string, unknown> | null, m.after_data as Record<string, unknown>) })) })) : demo;
   async function save(action: MovementAction, batch: ProductionBatch | null, values: MovementData) {
     validateMovement(action, batch, values);
     if (user) {
