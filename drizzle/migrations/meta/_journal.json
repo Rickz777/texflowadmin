@@ -99,6 +99,13 @@
       "when": 1794531790576,
       "tag": "0013_free_text_fabric_constraint",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794534853326,
+      "tag": "0014_free_text_weaving_fabric",
+      "breakpoints": true
     }
   ]
 }
