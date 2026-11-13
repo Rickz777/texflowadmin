@@ -291,3 +291,11 @@ td small { display:block; color:var(--muted-foreground); margin-top:4px; font-si
 @media (max-width:760px) { .logo-preview { padding:12px; } .preview-frame { padding:12px 10px; } }
 .roll-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
 .chip { border:1px solid var(--border); border-radius:999px; padding:1px 8px; }
+
+.mobile-menu-btn { display:none; }
+.mobile-drawer { display:flex; flex-direction:column; overflow-y:auto; }
+.mobile-drawer .nav-label { display:block; margin:24px 14px 10px; }
+.mobile-drawer .sidebar-bottom { display:block; margin-top:auto; padding-top:20px; }
+.mobile-drawer nav { display:block; }
+.mobile-drawer .nav-link { padding:12px 14px; font-size:14px; }
+@media (max-width:760px) { .app-sidebar { display:none; } .mobile-menu-btn { display:inline-flex; } }
