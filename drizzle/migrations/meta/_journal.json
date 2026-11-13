@@ -78,6 +78,13 @@
       "when": 1794528262297,
       "tag": "0010_readable_lot_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1794529418685,
+      "tag": "0011_weaving_fabric_choice",
+      "breakpoints": true
     }
   ]
 }

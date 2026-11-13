@@ -317,7 +317,12 @@ export type Database = {
         Returns: undefined
       }
       send_yarn_mix_to_weaving: {
-        Args: { p_date: string; p_items: Json; p_partner: string }
+        Args: {
+          p_date: string
+          p_fabric: string
+          p_items: Json
+          p_partner: string
+        }
         Returns: string
       }
       set_company_logo:
