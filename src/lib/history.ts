@@ -6,10 +6,10 @@ export const historyGroups = { entry: 'Entradas', weaving: 'Tecelagem', dyeing: 
 const num = (v: unknown) => (typeof v === 'number' ? v : Number(v ?? 0)) || 0;
 /** Peso movimentado em cada registro, a partir do lote antes/depois. */
 export function movementKg(action: string, before: Record<string, unknown> | null, after: Record<string, unknown>) {
-  if (action === 'entry' || action === 'weaving') return num(after.input);
-  if (action === 'dyeing') return num(after.raw);
-  if (action === 'warehouse' || action === 'weigh') return num(after.final);
-  if (action === 'cut') return Math.round((num(after.dispatched_kg) - num(before?.dispatched_kg)) * 1000) / 1000;
+  if (action === 'entry' || action === 'weaving') return num(after['input']);
+  if (action === 'dyeing') return num(after['raw']);
+  if (action === 'warehouse' || action === 'weigh') return num(after['final']);
+  if (action === 'cut') return Math.round((num(after['dispatched_kg']) - num(before?.['dispatched_kg'])) * 1000) / 1000;
   return undefined;
 }
 function fallbackKg(b: ProductionBatch, action: string) {
