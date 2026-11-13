@@ -92,6 +92,13 @@
       "when": 1794530264332,
       "tag": "0012_free_text_yarn_and_reset_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1794531790576,
+      "tag": "0013_free_text_fabric_constraint",
+      "breakpoints": true
     }
   ]
 }
