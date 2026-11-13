@@ -11,7 +11,7 @@ const iso = (d: string) => d.split('/').reverse().join('-');
 const field = 'mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-base';
 
 export function BatchEditDialog({ batch, onClose }: { batch: ProductionBatch; onClose: () => void }) {
-  const { edit, user } = useProduction();
+  const { edit, user, batches: all } = useProduction();
   const s = batch.stage;
   const [partner, setPartner] = useState(batch.partner);
   const [nf, setNf] = useState(batch.nf);
