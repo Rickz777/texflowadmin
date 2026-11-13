@@ -8,7 +8,7 @@ export function monthOf(at: string): [number, number] | null {
   return null;
 }
 /** Soma por mês (últimos `months`) o fio enviado à tecelagem e a malha recebida no barracão. */
-export function monthlyProduction(rows: { at: string; action: string; kg?: number }[], now = new Date(), months = 6) {
+export function monthlyProduction(rows: { at: string; action: string; kg?: number | undefined }[], now = new Date(), months = 6) {
   const out = Array.from({ length: months }, (_, i) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
     return { year: d.getFullYear(), month: d.getMonth(), label: monthNames[d.getMonth()]!, yarn: 0, finished: 0 };
