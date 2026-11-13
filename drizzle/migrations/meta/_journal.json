@@ -85,6 +85,13 @@
       "when": 1794529418685,
       "tag": "0011_weaving_fabric_choice",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794530264332,
+      "tag": "0012_free_text_yarn_and_reset_stock",
+      "breakpoints": true
     }
   ]
 }

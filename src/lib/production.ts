@@ -3,7 +3,8 @@ export type FabricType = typeof fabricTypes[number];
 /** Matérias-primas puras aceitas na entrada de fio. */
 export const yarnTypes = ['Fio de Algodão', 'Fio de Elastano', 'Fio de Poliéster'] as const;
 export type YarnType = typeof yarnTypes[number];
-export type Material = FabricType | YarnType | 'Mistura de fios';
+/** Fios são digitados livremente; os nomes conhecidos seguem tipados para autocompletar. */
+export type Material = FabricType | YarnType | 'Mistura de fios' | (string & {});
 export const materialTypes: readonly Material[] = [...yarnTypes, 'Mistura de fios', ...fabricTypes];
 
 /**
@@ -48,10 +49,21 @@ export function calculateFinalLoss(yarnKg: number, finalKg: number, limitPercent
 }
 
 const lotPrefix: Record<string, string> = { 'Fio de Algodão': 'AL', 'Algodão fio 26': 'AL', 'Algodão fio 30': 'AL', 'Fio de Elastano': 'EL', 'Fio de Poliéster': 'PO', 'Mistura de fios': 'MX', 'Suedine': 'SU', 'Moletom': 'ML', 'Peruana': 'PR' };
+function guessPrefix(name: string) {
+  const n = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (n.includes('algod')) return 'AL'; if (n.includes('elast')) return 'EL'; if (n.includes('poli')) return 'PO'; if (n.includes('viscos')) return 'VI';
+  return n.replace(/[^a-z]/g, '').slice(0, 2).toUpperCase() || 'XX';
+}
+/** Nomes de fio já usados na empresa (sem repetir, ignorando maiúsculas), para sugerir na próxima entrada. */
+export function yarnSuggestions(batches: { stage: string; fabric: string }[]) {
+  const seen = new Map<string, string>();
+  for (const b of batches) if (b.stage === 'Fio' && b.fabric.trim()) { const k = b.fabric.trim().toLowerCase(); if (!seen.has(k)) seen.set(k, b.fabric.trim()); }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
 /** Lote legível: LT-AAAA-MM-DD-SIGLA, com -2, -3... quando repetir no mesmo dia. `date` aceita AAAA-MM-DD ou DD/MM/AAAA. */
 export function lotCode(fabric: string, date: string, existing: Iterable<string> = []) {
   const iso = date.includes('/') ? date.split('/').reverse().join('-') : date;
-  const base = `LT-${iso}-${lotPrefix[fabric] ?? 'XX'}`;
+  const base = `LT-${iso}-${lotPrefix[fabric] ?? guessPrefix(fabric)}`;
   const used = new Set(existing);
   let code = base, n = 1;
   while (used.has(code)) code = `${base}-${++n}`;
