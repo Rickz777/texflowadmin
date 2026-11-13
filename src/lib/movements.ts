@@ -25,7 +25,7 @@ export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], pa
   const total = validateYarnMix(batches, items, partner, date);
   const sources = items.map(i => batches.find(b => b.key === i.key)!);
   const nf = [...new Set(sources.map(b => b.nf))].join(' + ');
-  const woven: ProductionBatch = { key: id, id: `TC-${id.slice(0,8)}`, fabric: 'Mistura de fios', partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }], mix: items };
+  const woven: ProductionBatch = { key: id, id: lotCode('Mistura de fios', date, batches.map(b => b.id)), fabric: 'Mistura de fios', partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }], mix: items };
   return [woven, ...batches.map(b => { const i = items.find(x => x.key === b.key); return i ? { ...b, balance: Math.round((b.balance - i.weight) * 1000) / 1000 } : b; })];
 }
 export function batchWeight(b: ProductionBatch) { return b.stage === 'Fio' ? b.balance : b.stage === 'Estoque final' ? b.status === 'Aguardando Pesagem' ? b.nfWeight : b.final : b.stage === 'Tinturaria' ? b.raw : b.input; }
