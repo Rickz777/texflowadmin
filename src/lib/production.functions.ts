@@ -28,7 +28,7 @@ export const sendYarnMixToWeaving = createServerFn({ method: 'POST' }).middlewar
   return { id };
 });
 
-const entriesSchema = z.object({ items: z.array(z.object({ fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster']), weight: z.number().positive().max(99999999999.999) })).min(1).max(50), partner: z.string().trim().min(1).max(200), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+const entriesSchema = z.object({ items: z.array(z.object({ fabric: z.string().trim().min(2).max(80), weight: z.number().positive().max(99999999999.999) })).min(1).max(50), partner: z.string().trim().min(1).max(200), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 export const receiveYarnEntries = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => entriesSchema.parse(input)).handler(async ({ data, context }) => {
   const { error: initError } = await context.supabase.rpc('initialize_production_workspace');
   if (initError) throw new Error('Não foi possível preparar seu estoque.');
@@ -37,7 +37,7 @@ export const receiveYarnEntries = createServerFn({ method: 'POST' }).middleware(
   return { ok: true };
 });
 
-const editSchema = z.object({ batchId: z.string().uuid(), values: z.object({ partner: z.string().trim().min(1).max(200).optional(), nf: z.string().trim().min(1).max(100).optional(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), fabric: z.enum(['Fio de Algodão','Fio de Elastano','Fio de Poliéster']).optional(), weight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), finalWeight: z.number().positive().max(99999999999.999).optional(), nfWeight: z.number().min(0).max(99999999999.999).optional() }) });
+const editSchema = z.object({ batchId: z.string().uuid(), values: z.object({ partner: z.string().trim().min(1).max(200).optional(), nf: z.string().trim().min(1).max(100).optional(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), fabric: z.string().trim().min(2).max(80).optional(), weight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), finalWeight: z.number().positive().max(99999999999.999).optional(), nfWeight: z.number().min(0).max(99999999999.999).optional() }) });
 export const editProductionBatch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => editSchema.parse(input)).handler(async ({ data, context }) => {
   const { error } = await context.supabase.rpc('edit_production_batch', { p_batch_id: data.batchId, p_data: data.values });
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
