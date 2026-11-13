@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Activity, Bell, Boxes, ChevronRight, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
+import { Activity, Bell, Boxes, ChevronRight, History, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useProduction } from './production-provider';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ const navigation = [
   { to: '/tinturaria', label: 'Tinturaria', icon: Droplets },
   { to: '/rolos', label: 'Estoque de rolos', icon: Layers3 },
   { to: '/relatorios', label: 'Quebra e rendimento', icon: Activity },
+  { to: '/historico', label: 'Histórico', icon: History },
 ] as const;
 export function Shell({ title, children }: { title: string; children: ReactNode }) {
   const { user, name, company, logo, logoScale, logoAlign, loading, error, refresh } = useProduction();
