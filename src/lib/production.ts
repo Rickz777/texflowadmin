@@ -60,6 +60,15 @@ export function yarnSuggestions(batches: { stage: string; fabric: string }[]) {
   for (const b of batches) if (b.stage === 'Fio' && b.fabric.trim()) { const k = b.fabric.trim().toLowerCase(); if (!seen.has(k)) seen.set(k, b.fabric.trim()); }
   return [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 }
+/** Tecidos já usados (fora do estoque de fio) somados aos clássicos, sem repetir, para sugerir no envio à tecelagem. */
+export function fabricSuggestions(batches: { fabric: string; stage: string }[]) {
+  const seen = new Map<string, string>();
+  for (const f of [...fabricTypes.filter(f => !f.startsWith('Algodão fio')), ...batches.filter(b => b.stage !== 'Fio').map(b => b.fabric)]) {
+    const name = f.trim(); if (name.length < 2 || name === 'Mistura de fios') continue;
+    const k = name.toLocaleLowerCase('pt-BR'); if (!seen.has(k)) seen.set(k, name);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
 /** Lote legível: LT-AAAA-MM-DD-SIGLA, com -2, -3... quando repetir no mesmo dia. `date` aceita AAAA-MM-DD ou DD/MM/AAAA. */
 export function lotCode(fabric: string, date: string, existing: Iterable<string> = []) {
   const iso = date.includes('/') ? date.split('/').reverse().join('-') : date;
