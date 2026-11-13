@@ -21,7 +21,7 @@ export const saveProductionMovement = createServerFn({ method: 'POST' }).middlew
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { id };
 });
-const mixSchema = z.object({ items: z.array(z.object({ key: z.string().uuid(), weight: z.number().positive().max(99999999999.999) })).min(1).max(20), partner: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), fabric: z.enum(['Algodão fio 26','Algodão fio 30','Suedine','Peruana','Moletom']) });
+const mixSchema = z.object({ items: z.array(z.object({ key: z.string().uuid(), weight: z.number().positive().max(99999999999.999) })).min(1).max(20), partner: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), fabric: z.string().trim().min(2).max(80) });
 export const sendYarnMixToWeaving = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => mixSchema.parse(input)).handler(async ({ data, context }) => {
   const { data: id, error } = await context.supabase.rpc('send_yarn_mix_to_weaving', { p_items: data.items.map(i => ({ batchId: i.key, weight: i.weight })), p_partner: data.partner, p_date: data.date, p_fabric: data.fabric });
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);

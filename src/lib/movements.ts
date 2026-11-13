@@ -1,5 +1,5 @@
 import { lotCode } from './production';
-import { calculateLoss, type Batch, type FabricType } from './production';
+import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
 export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string; at?: string; kg?: number | undefined }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
@@ -22,10 +22,11 @@ export function validateYarnMix(batches: ProductionBatch[], items: YarnMixItem[]
   return Math.round(total * 1000) / 1000;
 }
 /** Simulação: debita cada lote de fio e cria um lote de tecelagem com o peso total e as NFs herdadas. */
-export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], partner: string, date: string, id: string, fabric: FabricType = 'Suedine'): ProductionBatch[] {
+export function sendYarnMix(batches: ProductionBatch[], items: YarnMixItem[], partner: string, date: string, id: string, fabric: string = 'Suedine'): ProductionBatch[] {
   const total = validateYarnMix(batches, items, partner, date);
   const sources = items.map(i => batches.find(b => b.key === i.key)!);
   const nf = [...new Set(sources.map(b => b.nf))].join(' + ');
+  fabric = fabric.trim(); if (fabric.length < 2) throw new Error('Informe o tecido.');
   const woven: ProductionBatch = { key: id, id: lotCode(fabric, date, batches.map(b => b.id)), fabric, partner: partner.trim(), stage: 'Tecelagem', status: 'Em Produção', input: total, balance: 0, raw: 0, final: 0, nfWeight: 0, rolls: 0, color: 'Não informado', nf, date: date.split('-').reverse().join('/'), history: [{ action: 'weaving', nf, date }], mix: items };
   return [woven, ...batches.map(b => { const i = items.find(x => x.key === b.key); return i ? { ...b, balance: Math.round((b.balance - i.weight) * 1000) / 1000 } : b; })];
 }
