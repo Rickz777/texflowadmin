@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { yarnTypes, kg } from '@/lib/production';
+import { yarnSuggestions, kg } from '@/lib/production';
 import { undoDescription, type EditData, type ProductionBatch } from '@/lib/movements';
 import { useProduction } from './production-provider';
 
@@ -43,7 +43,7 @@ export function BatchEditDialog({ batch, onClose }: { batch: ProductionBatch; on
       {s !== 'Estoque final' && <label className="block text-sm font-medium">{partnerLabel}<input className={field} value={partner} onChange={e => setPartner(e.target.value)} maxLength={200}/></label>}
       {s === 'Tecelagem' ? <p className="text-sm text-muted-foreground">NF herdada do fio: <strong>{batch.nf}</strong> · Peso enviado: <strong>{kg(batch.input)} kg</strong> (para mudar, desfaça a remessa)</p> :
         <label className="block text-sm font-medium">Nota fiscal<input className={field} inputMode="numeric" value={nf} onChange={e => setNf(e.target.value)} maxLength={100}/></label>}
-      {s === 'Fio' && <><label className="block text-sm font-medium">Tipo de fio<select className={field} value={fabric} disabled={used} onChange={e => setFabric(e.target.value as typeof fabric)}>{yarnTypes.map(t => <option key={t}>{t}</option>)}</select></label>
+      {s === 'Fio' && <><label className="block text-sm font-medium">Tipo de fio<input className={field} list="edit-yarn-suggestions" autoComplete="off" minLength={2} maxLength={80} required value={fabric} disabled={used} onChange={e => setFabric(e.target.value)}/><datalist id="edit-yarn-suggestions">{yarnSuggestions(all).map(t => <option key={t} value={t}/>)}</datalist></label>
         <label className="block text-sm font-medium">Peso de entrada (kg)<input className={field} inputMode="decimal" value={weight} disabled={used} onChange={e => setWeight(e.target.value)}/></label>
         {used && <p className="text-xs text-muted-foreground">Parte deste fio já foi enviada à tecelagem, por isso peso e tipo estão travados.</p>}</>}
       {(s === 'Tinturaria' || s === 'Estoque final') && <label className="block text-sm font-medium">Quantidade de rolos<input className={field} inputMode="numeric" value={rolls} onChange={e => setRolls(e.target.value)}/></label>}
