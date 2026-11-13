@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Activity, Bell, Boxes, ChevronRight, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
+import { Activity, Bell, Boxes, ChevronRight, History, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useProduction } from './production-provider';
 import { Button } from '@/components/ui/button';
