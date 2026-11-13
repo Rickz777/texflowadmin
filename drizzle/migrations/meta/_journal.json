@@ -71,6 +71,13 @@
       "when": 1794526379154,
       "tag": "0009_roll_dispatch_to_cut",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794528262297,
+      "tag": "0010_readable_lot_codes",
+      "breakpoints": true
     }
   ]
 }
