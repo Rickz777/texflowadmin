@@ -58,3 +58,9 @@ describe('Quebra única do barracão', () => {
     expect(() => calculateFinalLoss(-5, 10)).toThrow();
   });
 });
+
+import { lotCode as lc } from '@/lib/production';
+describe('lotCode', () => {
+  it('formata LT-ANO-MES-DIA-SIGLA', () => expect(lc('Suedine', '13/11/2026')).toBe('LT-2026-11-13-SU'));
+  it('numera repetições no mesmo dia', () => expect(lc('Moletom', '2026-11-13', ['LT-2026-11-13-ML'])).toBe('LT-2026-11-13-ML-2'));
+});
