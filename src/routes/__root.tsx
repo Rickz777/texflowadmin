@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ProductionProvider } from '@/components/production/production-provider';
+import { InstallPrompt } from '@/components/production/install-prompt';
 
 function NotFoundComponent() {
   return (
@@ -129,6 +130,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <ProductionProvider><Outlet /></ProductionProvider>
+      <InstallPrompt />
     </QueryClientProvider>
   );
 }
