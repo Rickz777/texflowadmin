@@ -1,5 +1,5 @@
 import { lotCode } from './production';
-import { calculateLoss, type Batch, type FabricType } from './production';
+import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
 export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { action: string; nf: string; date: string; at?: string; kg?: number | undefined }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string };
