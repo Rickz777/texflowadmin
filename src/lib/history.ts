@@ -18,7 +18,7 @@ function fallbackKg(b: ProductionBatch, action: string) {
   if (action === 'warehouse' || action === 'weigh') return b.final;
   return undefined;
 }
-export type HistoryRow = { id: string; at: string; action: string; label: string; lot: string; material: string; partner: string; ref: string; kg?: number };
+export type HistoryRow = { id: string; at: string; action: string; label: string; lot: string; material: string; partner: string; ref: string; kg?: number | undefined };
 /** Linha do tempo de todas as movimentações, da mais recente para a mais antiga. */
 export function movementLog(batches: ProductionBatch[]): HistoryRow[] {
   return batches.flatMap(b => b.history.map((h, i) => ({ id: `${b.key}-${i}`, at: h.at ?? h.date, action: h.action, label: historyLabels[h.action] ?? h.action, lot: b.id, material: b.fabric, partner: b.partner, ref: h.nf, kg: h.kg ?? (h.action === 'cut' ? undefined : fallbackKg(b, h.action)) })))

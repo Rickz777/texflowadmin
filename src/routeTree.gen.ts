@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as FiosRouteImport } from './routes/fios'
+import { Route as HistoricoRouteImport } from './routes/historico'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RolosRouteImport } from './routes/rolos'
@@ -37,6 +38,11 @@ const AuthRoute = AuthRouteImport.update({
 const FiosRoute = FiosRouteImport.update({
   id: '/fios',
   path: '/fios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HistoricoRoute = HistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
+  '/historico': typeof HistoricoRoute
   '/relatorios': typeof RelatoriosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
+  '/historico': typeof HistoricoRoute
   '/relatorios': typeof RelatoriosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/fios': typeof FiosRoute
+  '/historico': typeof HistoricoRoute
   '/relatorios': typeof RelatoriosRoute
   '/reset-password': typeof ResetPasswordRoute
   '/rolos': typeof RolosRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/fios'
+    | '/historico'
     | '/relatorios'
     | '/reset-password'
     | '/rolos'
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/fios'
+    | '/historico'
     | '/relatorios'
     | '/reset-password'
     | '/rolos'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/fios'
+    | '/historico'
     | '/relatorios'
     | '/reset-password'
     | '/rolos'
@@ -140,6 +152,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   FiosRoute: typeof FiosRoute
+  HistoricoRoute: typeof HistoricoRoute
   RelatoriosRoute: typeof RelatoriosRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RolosRoute: typeof RolosRoute
@@ -175,6 +188,13 @@ declare module '@tanstack/react-router' {
       path: '/fios'
       fullPath: '/fios'
       preLoaderRoute: typeof FiosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/historico': {
+      id: '/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof HistoricoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -220,6 +240,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   FiosRoute: FiosRoute,
+  HistoricoRoute: HistoricoRoute,
   RelatoriosRoute: RelatoriosRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RolosRoute: RolosRoute,
