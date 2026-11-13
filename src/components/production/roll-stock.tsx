@@ -17,8 +17,8 @@ export function RollStock({ batches }: { batches: ProductionBatch[] }) {
   const groups = new Map<string, ProductionBatch[]>();
   for (const b of rows) { const k = b.fabric.trim().toLowerCase(); groups.set(k, [...(groups.get(k) ?? []), b]); }
   return <>
-    <div className="roll-grid">{[...groups.values()].map(list => { const rolls = list.reduce((t,b) => t+stockLeft(b).rolls,0); const total = list.reduce((t,b) => t+stockLeft(b).kg,0); return <article key={list[0].key} className="batch-card">
-      <h3 className="text-lg font-bold leading-tight">{list[0].fabric}</h3>
+    <div className="roll-grid">{[...groups.values()].map(list => { const rolls = list.reduce((t,b) => t+stockLeft(b).rolls,0); const total = list.reduce((t,b) => t+stockLeft(b).kg,0); return <article key={list[0]!.key} className="batch-card">
+      <h3 className="text-lg font-bold leading-tight">{list[0]!.fabric}</h3>
       <div className="mt-1 flex flex-wrap gap-1.5 text-xs text-muted-foreground"><span className="chip">{list.length} {list.length === 1 ? 'nota' : 'notas'} no galpão</span>{list.map(b => <span key={b.key} className="chip">NF {b.nf}</span>)}</div>
       <div className="mt-3 text-2xl font-bold">{rolls}<small className="ml-1 text-sm font-medium text-muted-foreground">rolos</small> · {kg(total)}<small className="ml-1 text-sm font-medium text-muted-foreground">kg</small></div>
       <p className="text-xs text-muted-foreground">Média {kg(rolls ? total / rolls : 0)} kg/rolo</p>
@@ -31,7 +31,7 @@ export function RollStock({ batches }: { batches: ProductionBatch[] }) {
 
 function DispatchDialog({ options, onClose }: { options: ProductionBatch[]; onClose: () => void }) {
   const { dispatch } = useProduction();
-  const [key, setKey] = useState(options.length === 1 ? options[0].key : '');
+  const [key, setKey] = useState(options.length === 1 ? options[0]!.key : '');
   const batch = options.find(b => b.key === key);
   const [rolls, setRolls] = useState('');
   const [cut, setCut] = useState('');
@@ -48,7 +48,7 @@ function DispatchDialog({ options, onClose }: { options: ProductionBatch[]; onCl
   }
   return <Dialog open onOpenChange={o => { if (!o) onClose(); }}><DialogContent>
     <DialogTitle>Dar baixa para corte</DialogTitle>
-    <DialogDescription>{options[0].fabric}{batch ? ` · NF ${batch.nf}: ${s.rolls} rolos · ${kg(s.kg)} kg (média ${kg(s.average)} kg/rolo)` : ''}</DialogDescription>
+    <DialogDescription>{options[0]!.fabric}{batch ? ` · NF ${batch.nf}: ${s.rolls} rolos · ${kg(s.kg)} kg (média ${kg(s.average)} kg/rolo)` : ''}</DialogDescription>
     <form onSubmit={submit} className="space-y-4">
       <div className="space-y-1.5"><Label htmlFor="cut-nf">Nota fiscal</Label><select id="cut-nf" required value={key} onChange={e => { setKey(e.target.value); setRolls(''); }} className="h-12 w-full rounded-md border border-input bg-background px-3 text-base"><option value="">Escolha a NF…</option>{options.map(b => { const x = stockLeft(b); return <option key={b.key} value={b.key}>NF {b.nf} — {x.rolls} rolos · {kg(x.kg)} kg (média {kg(x.average)} kg/rolo) · {b.date}</option>; })}</select></div>
       <div className="space-y-1.5"><Label htmlFor="cut-rolls">Quantidade de rolos</Label><Input id="cut-rolls" type="number" inputMode="numeric" min={1} max={s.rolls} step={1} required value={rolls} onChange={e => setRolls(e.target.value)} className="h-12 text-lg"/></div>
