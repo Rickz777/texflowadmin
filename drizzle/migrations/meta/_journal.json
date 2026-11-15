@@ -113,6 +113,13 @@
       "when": 1794753600692,
       "tag": "0015_remove_platform_owner_claim",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794755050528,
+      "tag": "0016_ribbing_support",
+      "breakpoints": true
     }
   ]
 }

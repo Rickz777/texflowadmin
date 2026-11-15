@@ -47,6 +47,10 @@ export type Database = {
           parent_id: string | null
           partner: string
           raw: number
+          rib_dispatched_kg: number
+          rib_dispatched_rolls: number
+          rib_kg: number
+          rib_rolls: number
           rolls: number
           stage: string
           status: string
@@ -70,6 +74,10 @@ export type Database = {
           parent_id?: string | null
           partner: string
           raw?: number
+          rib_dispatched_kg?: number
+          rib_dispatched_rolls?: number
+          rib_kg?: number
+          rib_rolls?: number
           rolls?: number
           stage: string
           status: string
@@ -93,6 +101,10 @@ export type Database = {
           parent_id?: string | null
           partner?: string
           raw?: number
+          rib_dispatched_kg?: number
+          rib_dispatched_rolls?: number
+          rib_kg?: number
+          rib_rolls?: number
           rolls?: number
           stage?: string
           status?: string
@@ -291,6 +303,16 @@ export type Database = {
         }
         Returns: number
       }
+      dispatch_rolls_with_rib: {
+        Args: {
+          p_batch_id: string
+          p_cut: string
+          p_date: string
+          p_rib_rolls: number
+          p_rolls: number
+        }
+        Returns: number
+      }
       edit_production_batch: {
         Args: { p_batch_id: string; p_data: Json }
         Returns: undefined
@@ -303,6 +325,10 @@ export type Database = {
       is_platform_admin: { Args: never; Returns: boolean }
       is_workspace_admin: { Args: { w: string }; Returns: boolean }
       move_production_batch: {
+        Args: { p_action: string; p_batch_id: string; p_data: Json }
+        Returns: string
+      }
+      move_production_batch_rib: {
         Args: { p_action: string; p_batch_id: string; p_data: Json }
         Returns: string
       }
