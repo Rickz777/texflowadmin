@@ -300,3 +300,5 @@ td small { display:block; color:var(--muted-foreground); margin-top:4px; font-si
 .mobile-drawer .nav-link { padding:12px 14px; font-size:14px; }
 @media (max-width:760px) { .app-sidebar { display:none; } .mobile-menu-btn { display:inline-flex; } }
 @media (max-width:760px) { .topbar .demo-note, .breadcrumb > svg, .breadcrumb > img, .breadcrumb > span.truncate { display:none; } .breadcrumb > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
+
+@media (max-width:760px) { .table-tools .search-field { max-width:none; } .table-tools .select-field { width:100%; } }
