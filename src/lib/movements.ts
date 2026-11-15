@@ -1,7 +1,7 @@
 import { lotCode } from './production';
 import { calculateLoss, type Batch } from './production';
 export type MovementAction = 'entry' | 'weaving' | 'dyeing' | 'warehouse' | 'weigh';
-export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { id?: string; reverses?: string | undefined; action: string; nf: string; date: string; at?: string; kg?: number | undefined }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number; ribRolls?: number; ribKg?: number; ribDispatchedRolls?: number; ribDispatchedKg?: number };
+export type ProductionBatch = Batch & { key: string; balance: number; status: string; nfWeight: number; history: { id?: string; reverses?: string | undefined; action: string; nf: string; date: string; at?: string; kg?: number | undefined; rolls?: number | undefined; ribRolls?: number | undefined }[]; previous?: ProductionBatch; mix?: YarnMixItem[]; dispatchedRolls?: number; dispatchedKg?: number; ribRolls?: number; ribKg?: number; ribDispatchedRolls?: number; ribDispatchedKg?: number };
 export type MovementData = { weight: number; finalWeight?: number | undefined; rolls?: number | undefined; partner?: string | undefined; fabric?: Batch['fabric']; nf: string; date: string; ribRolls?: number | undefined; ribKg?: number | undefined };
 export type YarnMixItem = { key: string; weight: number };
 /** Valida a mistura de fios de uma remessa e devolve o Peso Total Enviado (base da quebra final). */
@@ -56,7 +56,7 @@ export function dispatchRolls(batches: ProductionBatch[], key: string, rolls: nu
   if (!cut.trim()) throw new Error('Informe o corte de destino.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < b.date.split('/').reverse().join('-')) throw new Error('Informe uma data válida, a partir da entrada no estoque.');
   const a = dispatchSplit(b, rolls, ribRolls);
-  return batches.map(x => x.key === key ? { ...x, dispatchedRolls: (x.dispatchedRolls ?? 0) + rolls, dispatchedKg: r3((x.dispatchedKg ?? 0) + a.total), ribDispatchedRolls: (x.ribDispatchedRolls ?? 0) + ribRolls, ribDispatchedKg: r3((x.ribDispatchedKg ?? 0) + a.rib), history: [...x.history, { action: 'cut', nf: cut.trim(), date, kg: a.total }] } : x);
+  return batches.map(x => x.key === key ? { ...x, dispatchedRolls: (x.dispatchedRolls ?? 0) + rolls, dispatchedKg: r3((x.dispatchedKg ?? 0) + a.total), ribDispatchedRolls: (x.ribDispatchedRolls ?? 0) + ribRolls, ribDispatchedKg: r3((x.ribDispatchedKg ?? 0) + a.rib), history: [...x.history, { action: 'cut', nf: cut.trim(), date, kg: a.total, rolls: rolls || undefined, ribRolls: ribRolls || undefined }] } : x);
 }
 export function validateMovement(action: MovementAction, b: ProductionBatch | null, data: MovementData) {
   if (!data.nf.trim()) throw new Error('Informe a nota fiscal.');
