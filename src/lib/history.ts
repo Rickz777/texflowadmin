@@ -19,10 +19,10 @@ function fallbackKg(b: ProductionBatch, action: string) {
   if (action === 'warehouse' || action === 'weigh') return b.final;
   return undefined;
 }
-export type HistoryRow = { id: string; at: string; action: string; label: string; lot: string; material: string; partner: string; ref: string; kg?: number | undefined; movementId?: string | undefined; reversed?: boolean };
+export type HistoryRow = { id: string; at: string; action: string; label: string; lot: string; material: string; partner: string; ref: string; kg?: number | undefined; movementId?: string | undefined; reversed?: boolean; nf?: string; rolls?: number | undefined; ribRolls?: number | undefined };
 /** Linha do tempo de todas as movimentações, da mais recente para a mais antiga. */
 export function movementLog(batches: ProductionBatch[]): HistoryRow[] {
   const reversed = new Set(batches.flatMap(b => b.history.map(h => h.reverses).filter(Boolean)));
-  return batches.flatMap(b => b.history.map((h, i) => ({ id: `${b.key}-${i}`, movementId: h.id, reversed: !!h.id && reversed.has(h.id), at: h.at ?? h.date, action: h.action, label: historyLabels[h.action] ?? h.action, lot: b.id, material: b.fabric, partner: b.partner, ref: h.nf, kg: h.kg ?? (h.action === 'cut' ? undefined : fallbackKg(b, h.action)) })))
+  return batches.flatMap(b => b.history.map((h, i) => ({ id: `${b.key}-${i}`, movementId: h.id, reversed: !!h.id && reversed.has(h.id), at: h.at ?? h.date, action: h.action, label: historyLabels[h.action] ?? h.action, lot: b.id, material: b.fabric, partner: b.partner, ref: h.nf, nf: b.nf, rolls: h.rolls, ribRolls: h.ribRolls, kg: h.kg ?? (h.action === 'cut' ? undefined : fallbackKg(b, h.action)) })))
     .sort((a, b) => b.at.localeCompare(a.at));
 }
