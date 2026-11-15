@@ -22,14 +22,14 @@ export function HistoryPage() {
   const rows = movementLog(batches).filter(r => (!type || r.action === type || (type === 'warehouse' && r.action === 'weigh')) && `${r.lot} ${r.material} ${r.partner} ${r.ref}`.toLowerCase().includes(search.toLowerCase()));
   const visible = rows.slice(0, limit);
   return <Shell title="Histórico"><PageHeading title="Histórico de movimentações" subtitle="Entradas, envios, ajustes e saídas de cada fio e lote.">
-    <Button variant="outline" onClick={() => exportCsv(rows.map(r => ({ Data: when(r.at), Movimento: r.label, Material: r.material, Lote: r.lot, Parceiro: r.partner, Referencia: r.ref, Kg: r.kg ?? '' })), 'texflow-historico.csv')}><ArrowDownToLine/>Exportar</Button></PageHeading>
+    <Button variant="outline" onClick={() => exportCsv(rows.map(r => ({ Data: when(r.at), Movimento: r.label, Material: r.material, Lote: r.lot, Parceiro: r.partner, Referencia: r.ref, Rolos: r.rolls ?? '', Ribanas: r.ribRolls ?? '', Kg: r.kg ?? '' })), 'texflow-historico.csv')}><ArrowDownToLine/>Exportar</Button></PageHeading>
     <div className="table-tools"><label className="search-field"><Search size={15}/><input aria-label="Buscar no histórico" placeholder="Buscar fio, lote, parceiro ou NF..." value={search} onChange={e => setSearch(e.target.value)}/></label>
       <select aria-label="Filtrar movimento" className="select-field" value={type} onChange={e => setType(e.target.value)}><option value="">Todos os movimentos</option>{Object.entries(historyGroups).map(([k, v]) => <option key={k} value={k}>{v}</option>)}<option value="warehouse">Recebimentos no barracão</option></select></div>
     <ol className="space-y-2">{visible.map(r => <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-card p-3">
       <span className="w-32 shrink-0 text-xs text-muted-foreground">{when(r.at)}</span>
       <span className={`status ${tone[r.action] ?? 'info'}`}>{r.label}</span>
       <div className="min-w-0 flex-1"><strong className="block truncate">{r.material}</strong><span className="text-xs font-mono text-muted-foreground">{r.lot} · {r.partner}</span></div>
-      <span className="text-xs text-muted-foreground">{r.action === 'cut' ? `Corte: ${r.ref}` : `NF ${r.ref}`}</span>
+      <span className="text-xs text-muted-foreground">{r.action === 'cut' ? `Corte: ${r.ref} · NF ${r.nf}${r.rolls ? ` · ${r.rolls} rolos` : ''}${r.ribRolls ? ` · ${r.ribRolls} ribanas` : ''}` : `NF ${r.ref}`}</span>
       <strong className="w-28 text-right">{r.kg !== undefined ? `${kg(r.kg)} kg` : '—'}</strong>
       {r.action === 'cut' && (r.reversed ? <span className="status warning">Estornada</span> : canMove && user && r.movementId && <Button size="sm" variant="outline" onClick={() => { setError(''); setTarget(r); }}><Undo2/>Estornar</Button>)}</li>)}
       {!visible.length && <li className="py-10 text-center text-sm text-muted-foreground">Nenhuma movimentação encontrada.</li>}</ol>
