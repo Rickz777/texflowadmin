@@ -40,7 +40,6 @@ function DispatchDialog({ options, onClose }: { options: ProductionBatch[]; onCl
   const [date, setDate] = useState(today());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const n = Number(rolls);
   const s = batch ? stockLeft(batch) : { rolls: 0, kg: 0, average: 0, ribRolls: 0, ribKg: 0, ribAverage: 0 };
   const rn = Number(ribRolls) || 0;
   let preview = ''; try { if ((rolls || ribRolls) && batch) { const a = dispatchSplit(batch, Number(rolls) || 0, rn); preview = s.ribRolls > 0 ? `${kg(a.total)} kg (malha ${kg(a.malha)} + ribana ${kg(a.rib)})` : `${kg(a.total)} kg`; } } catch (e) { preview = (e as Error).message; }
