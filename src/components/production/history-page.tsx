@@ -25,13 +25,12 @@ export function HistoryPage() {
     <Button variant="outline" onClick={() => exportCsv(rows.map(r => ({ Data: when(r.at), Movimento: r.label, Material: r.material, Lote: r.lot, Parceiro: r.partner, Referencia: r.ref, Rolos: r.rolls ?? '', Ribanas: r.ribRolls ?? '', Kg: r.kg ?? '' })), 'texflow-historico.csv')}><ArrowDownToLine/>Exportar</Button></PageHeading>
     <div className="table-tools"><label className="search-field"><Search size={15}/><input aria-label="Buscar no histórico" placeholder="Buscar fio, lote, parceiro ou NF..." value={search} onChange={e => setSearch(e.target.value)}/></label>
       <select aria-label="Filtrar movimento" className="select-field" value={type} onChange={e => setType(e.target.value)}><option value="">Todos os movimentos</option>{Object.entries(historyGroups).map(([k, v]) => <option key={k} value={k}>{v}</option>)}<option value="warehouse">Recebimentos no barracão</option></select></div>
-    <ol className="space-y-2">{visible.map(r => <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border bg-card p-3">
-      <span className="w-32 shrink-0 text-xs text-muted-foreground">{when(r.at)}</span>
-      <span className={`status ${tone[r.action] ?? 'info'}`}>{r.label}</span>
-      <div className="min-w-0 flex-1"><strong className="block truncate">{r.material}</strong><span className="text-xs font-mono text-muted-foreground">{r.lot} · {r.partner}</span></div>
-      <span className="text-xs text-muted-foreground">{r.action === 'cut' ? `Corte: ${r.ref} · NF ${r.nf}${r.rolls ? ` · ${r.rolls} rolos` : ''}${r.ribRolls ? ` · ${r.ribRolls} ribanas` : ''}` : `NF ${r.ref}`}</span>
-      <strong className="w-28 text-right">{r.kg !== undefined ? `${kg(r.kg)} kg` : '—'}</strong>
-      {r.action === 'cut' && (r.reversed ? <span className="status warning">Estornada</span> : canMove && user && r.movementId && <Button size="sm" variant="outline" onClick={() => { setError(''); setTarget(r); }}><Undo2/>Estornar</Button>)}</li>)}
+    <ol className="space-y-2">{visible.map(r => <li key={r.id} className="rounded-lg border border-border bg-card p-3 sm:flex sm:items-center sm:gap-4">
+      <div className="mb-2 flex items-center justify-between gap-2 sm:mb-0 sm:w-56 sm:shrink-0 sm:flex-col sm:items-start"><span className="text-xs text-muted-foreground">{when(r.at)}</span><span className={`status ${tone[r.action] ?? 'info'}`}>{r.label}</span></div>
+      <div className="min-w-0 flex-1"><strong className="block break-words">{r.material}</strong><span className="block break-words text-xs font-mono text-muted-foreground">{r.lot} · {r.partner}</span>
+        <span className="mt-1 block break-words text-xs text-muted-foreground">{r.action === 'cut' ? `Corte: ${r.ref} · NF ${r.nf}${r.rolls ? ` · ${r.rolls} rolos` : ''}${r.ribRolls ? ` · ${r.ribRolls} ribanas` : ''}` : `NF ${r.ref}`}</span></div>
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-2 sm:mt-0 sm:shrink-0 sm:border-0 sm:pt-0"><strong className="text-base sm:w-28 sm:text-right">{r.kg !== undefined ? `${kg(r.kg)} kg` : '—'}</strong>
+      {r.action === 'cut' && (r.reversed ? <span className="status warning">Estornada</span> : canMove && user && r.movementId && <Button className="h-10 sm:h-8" size="sm" variant="outline" onClick={() => { setError(''); setTarget(r); }}><Undo2/>Estornar</Button>)}</div></li>)}
       {!visible.length && <li className="py-10 text-center text-sm text-muted-foreground">Nenhuma movimentação encontrada.</li>}</ol>
     {rows.length > limit && <div className="mt-4 text-center"><Button variant="outline" onClick={() => setLimit(l => l + 30)}>Ver mais ({rows.length - limit} restantes)</Button></div>}
     {target && <Dialog open onOpenChange={o => { if (!o) setTarget(null); }}><DialogContent>
