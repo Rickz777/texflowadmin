@@ -341,6 +341,7 @@ export type Database = {
         Args: { p_email: string; p_workspace: string }
         Returns: undefined
       }
+      reverse_cut_dispatch: { Args: { p_movement_id: string }; Returns: number }
       send_yarn_mix_to_weaving: {
         Args: {
           p_date: string
