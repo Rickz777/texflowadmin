@@ -6,7 +6,7 @@ import { AlignCenter, AlignLeft, AlignRight, Building2, ChevronRight, Crown, Ima
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CompanyMark } from './shell';
-import { claimPlatformOwner, createCompany, getTeamOverview, inviteMember, removeMember, setCompanyLogo, setCompanyLossLimit } from '@/lib/team.functions';
+import { createCompany, getTeamOverview, inviteMember, removeMember, setCompanyLogo, setCompanyLossLimit } from '@/lib/team.functions';
 import { useProduction } from './production-provider';
 type Company = Awaited<ReturnType<typeof getTeamOverview>>['companies'][number];
 const roleLabel = (r: string) => r === 'admin' ? 'Administrador' : 'Visualizador';
@@ -14,7 +14,6 @@ export function TeamAdmin() {
   const { user } = useProduction();
   const qc = useQueryClient();
   const load = useServerFn(getTeamOverview);
-  const claim = useServerFn(claimPlatformOwner);
   const create = useServerFn(createCompany);
   const q = useQuery({ queryKey: ['team', user?.id], queryFn: () => load(), enabled: !!user });
   const [msg, setMsg] = useState('');
@@ -26,7 +25,7 @@ export function TeamAdmin() {
   const d = q.data;
   return <>
     {msg && <p role="status" className="text-sm font-medium mb-4">{msg}</p>}
-    {!d.hasOwner && <section className="border-t border-border py-6"><h2 className="flex gap-2 items-center font-semibold text-sm"><Crown size={18}/>Responsável pela plataforma</h2><p className="text-xs text-muted-foreground mt-3">Ainda não há um responsável geral. Quem assumir agora poderá criar empresas e definir seus administradores. Só uma conta pode assumir.</p><Button className="mt-4" disabled={busy} onClick={() => void run(() => claim(), 'Você agora é o responsável pela plataforma.')}>Assumir como responsável</Button></section>}
+    
     {d.isPlatformAdmin && <CreateCompany busy={busy} onCreate={(name, adminEmail) => run(() => create({ data: { name, adminEmail } }), 'Empresa criada. O administrador entra com esse e-mail.')}/>}
     <section className="border-t border-border py-6"><h2 className="flex gap-2 items-center font-semibold text-sm"><Building2 size={18}/>{d.isPlatformAdmin ? 'Empresas' : 'Minha equipe'}</h2>
       {d.companies.length === 0 ? <p className="text-xs text-muted-foreground mt-3">{d.isPlatformAdmin ? 'Nenhuma empresa cadastrada.' : 'Você ainda não administra nenhuma empresa. Peça ao administrador para cadastrar seu e-mail.'}</p> : d.companies.map(c => <CompanyCard key={c.id} company={c} busy={busy} run={run}/>)}
