@@ -5,7 +5,7 @@ export const listProduction = createServerFn({ method: 'POST' }).middleware([req
   await context.supabase.rpc('initialize_production_workspace');
   const [batches, movements, profile, roles, workspaces] = await Promise.all([
     context.supabase.from('production_batches').select('*').order('created_at', { ascending: false }).limit(1000),
-    context.supabase.from('production_movements').select('batch_id,action,nf,created_at,before_data,after_data').order('created_at').limit(1000),
+    context.supabase.from('production_movements').select('id,batch_id,action,nf,created_at,before_data,after_data').order('created_at').limit(1000),
     context.supabase.from('profiles').select('display_name,avatar_url').eq('id', context.userId).maybeSingle(),
     context.supabase.from('user_roles').select('role,workspace_id').eq('user_id',context.userId),
     context.supabase.from('production_workspaces').select('id,name,logo,logo_scale,logo_align,loss_limit'),
@@ -47,6 +47,12 @@ export const undoProductionBatch = createServerFn({ method: 'POST' }).middleware
   const { error } = await context.supabase.rpc('undo_production_batch', { p_batch_id: data.batchId });
   if (error) throw new Error(error.message);
   return { ok: true };
+});
+
+export const reverseCutDispatch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ movementId: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
+  const { data: weight, error } = await context.supabase.rpc('reverse_cut_dispatch', { p_movement_id: data.movementId });
+  if (error) throw new Error(error.message);
+  return { weight: Number(weight) };
 });
 
 const cutSchema = z.object({ batchId: z.string().uuid(), rolls: z.number().int().min(0).max(100000), ribRolls: z.number().int().min(0).max(100000).default(0), cut: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
