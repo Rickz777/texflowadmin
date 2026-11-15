@@ -5,7 +5,7 @@ export const listProduction = createServerFn({ method: 'POST' }).middleware([req
   await context.supabase.rpc('initialize_production_workspace');
   const [batches, movements, profile, roles, workspaces] = await Promise.all([
     context.supabase.from('production_batches').select('*').order('created_at', { ascending: false }).limit(1000),
-    context.supabase.from('production_movements').select('batch_id,action,nf,created_at,before_data,after_data').order('created_at').limit(1000),
+    context.supabase.from('production_movements').select('id,batch_id,action,nf,created_at,before_data,after_data').order('created_at').limit(1000),
     context.supabase.from('profiles').select('display_name,avatar_url').eq('id', context.userId).maybeSingle(),
     context.supabase.from('user_roles').select('role,workspace_id').eq('user_id',context.userId),
     context.supabase.from('production_workspaces').select('id,name,logo,logo_scale,logo_align,loss_limit'),
