@@ -49,6 +49,12 @@ export const undoProductionBatch = createServerFn({ method: 'POST' }).middleware
   return { ok: true };
 });
 
+export const reverseCutDispatch = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => z.object({ movementId: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
+  const { data: weight, error } = await context.supabase.rpc('reverse_cut_dispatch', { p_movement_id: data.movementId });
+  if (error) throw new Error(error.message);
+  return { weight: Number(weight) };
+});
+
 const cutSchema = z.object({ batchId: z.string().uuid(), rolls: z.number().int().min(0).max(100000), ribRolls: z.number().int().min(0).max(100000).default(0), cut: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 export const dispatchRollsToCut = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => cutSchema.parse(input)).handler(async ({ data, context }) => {
   const { data: weight, error } = await context.supabase.rpc('dispatch_rolls_with_rib', { p_batch_id: data.batchId, p_rolls: data.rolls, p_rib_rolls: data.ribRolls, p_cut: data.cut, p_date: data.date });

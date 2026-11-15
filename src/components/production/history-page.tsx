@@ -1,16 +1,21 @@
 import { useState } from 'react';
-import { ArrowDownToLine, Search } from 'lucide-react';
+import { ArrowDownToLine, Search, Undo2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { kg } from '@/lib/production';
-import { historyGroups, movementLog } from '@/lib/history';
+import { historyGroups, movementLog, type HistoryRow } from '@/lib/history';
 import { Shell, PageHeading, exportCsv } from './shell';
 import { useProduction } from './production-provider';
 
 const when = (at: string) => { const d = new Date(at.length > 10 ? at : `${at}T12:00:00`); return at.length > 10 ? d.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : d.toLocaleDateString('pt-BR'); };
-const tone: Record<string, string> = { entry: 'info', weaving: 'info', dyeing: 'warning', warehouse: 'success', weigh: 'success', edit: 'warning', cut: 'success' };
+const tone: Record<string, string> = { entry: 'info', weaving: 'info', dyeing: 'warning', warehouse: 'success', weigh: 'success', edit: 'warning', cut: 'success', cut_undo: 'warning' };
 
 export function HistoryPage() {
-  const { batches } = useProduction();
+  const { batches, canMove, user, reverseCut } = useProduction();
+  const [target, setTarget] = useState<HistoryRow | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  async function confirm() { if (!target?.movementId) return; setBusy(true); setError(''); try { await reverseCut(target.movementId); setTarget(null); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } }
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
   const [limit, setLimit] = useState(30);
@@ -25,8 +30,15 @@ export function HistoryPage() {
       <span className={`status ${tone[r.action] ?? 'info'}`}>{r.label}</span>
       <div className="min-w-0 flex-1"><strong className="block truncate">{r.material}</strong><span className="text-xs font-mono text-muted-foreground">{r.lot} · {r.partner}</span></div>
       <span className="text-xs text-muted-foreground">{r.action === 'cut' ? `Corte: ${r.ref}` : `NF ${r.ref}`}</span>
-      <strong className="w-28 text-right">{r.kg !== undefined ? `${kg(r.kg)} kg` : '—'}</strong></li>)}
+      <strong className="w-28 text-right">{r.kg !== undefined ? `${kg(r.kg)} kg` : '—'}</strong>
+      {r.action === 'cut' && (r.reversed ? <span className="status warning">Estornada</span> : canMove && user && r.movementId && <Button size="sm" variant="outline" onClick={() => { setError(''); setTarget(r); }}><Undo2/>Estornar</Button>)}</li>)}
       {!visible.length && <li className="py-10 text-center text-sm text-muted-foreground">Nenhuma movimentação encontrada.</li>}</ol>
     {rows.length > limit && <div className="mt-4 text-center"><Button variant="outline" onClick={() => setLimit(l => l + 30)}>Ver mais ({rows.length - limit} restantes)</Button></div>}
+    {target && <Dialog open onOpenChange={o => { if (!o) setTarget(null); }}><DialogContent>
+      <DialogTitle>Estornar saída para corte?</DialogTitle>
+      <DialogDescription>{target.material} · lote {target.lot} · corte {target.ref}. Os rolos e <strong>{kg(target.kg ?? 0)} kg</strong> voltam ao saldo da NF no estoque. Use só se a baixa foi feita errada.</DialogDescription>
+      {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
+      <div className="flex justify-end gap-2"><Button variant="outline" onClick={() => setTarget(null)}>Cancelar</Button><Button variant="destructive" disabled={busy} onClick={confirm}><Undo2/>Estornar para o estoque</Button></div>
+    </DialogContent></Dialog>}
   </Shell>;
 }
