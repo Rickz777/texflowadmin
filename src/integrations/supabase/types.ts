@@ -278,7 +278,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_platform_owner: { Args: never; Returns: undefined }
       create_company: {
         Args: { p_admin_email: string; p_name: string }
         Returns: string
