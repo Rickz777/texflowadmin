@@ -13,11 +13,11 @@ export const listProduction = createServerFn({ method: 'POST' }).middleware([req
   if (batches.error || movements.error || profile.error || roles.error) throw new Error('Não foi possível consultar o estoque. Tente novamente.');
   return { batches: batches.data ?? [], movements: movements.data ?? [], profile: profile.data, roles: roles.data ?? [], ...(() => { const r = roles.data?.slice().sort((a,b) => Number(b.role==='admin')-Number(a.role==='admin'))[0]; const w = workspaces.data?.find(x => x.id === r?.workspace_id); return { companyName: w?.name ?? '', companyLogo: w?.logo ?? '', companyLogoScale: Number(w?.logo_scale ?? 1), companyLogoAlign: (w?.logo_align ?? 'center') as 'left'|'center'|'right', lossLimit: Number(w?.loss_limit ?? 4) }; })() };
 });
-const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','warehouse','weigh']), batchId: z.string().uuid().nullable(), values: z.object({ weight: z.number().positive().max(99999999999.999), finalWeight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), partner: z.string().trim().max(200).optional(), fabric: z.preprocess(v => typeof v === 'string' && !v.trim() ? undefined : v, z.string().trim().min(2).max(80).optional()) }) });
+const movementSchema = z.object({ action: z.enum(['entry','weaving','dyeing','warehouse','weigh']), batchId: z.string().uuid().nullable(), values: z.object({ weight: z.number().positive().max(99999999999.999), finalWeight: z.number().positive().max(99999999999.999).optional(), rolls: z.number().int().positive().optional(), ribRolls: z.number().int().min(0).max(100000).optional(), ribKg: z.number().min(0).max(99999999999.999).optional(), nf: z.string().trim().min(1).max(100), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), partner: z.string().trim().max(200).optional(), fabric: z.preprocess(v => typeof v === 'string' && !v.trim() ? undefined : v, z.string().trim().min(2).max(80).optional()) }) });
 export const saveProductionMovement = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => movementSchema.parse(input)).handler(async ({ data, context }) => {
   const { error: initError } = await context.supabase.rpc('initialize_production_workspace');
   if (initError) throw new Error('Não foi possível preparar seu estoque.');
-  const { data: id, error } = await context.supabase.rpc('move_production_batch',{p_action:data.action,p_batch_id:data.batchId ?? '00000000-0000-0000-0000-000000000000',p_data:data.values});
+  const { data: id, error } = await context.supabase.rpc('move_production_batch_rib',{p_action:data.action,p_batch_id:data.batchId ?? '00000000-0000-0000-0000-000000000000',p_data:data.values});
   if (error) throw new Error(error.message.includes('invalid input syntax') ? 'Verifique os valores informados.' : error.message);
   return { id };
 });
@@ -49,9 +49,9 @@ export const undoProductionBatch = createServerFn({ method: 'POST' }).middleware
   return { ok: true };
 });
 
-const cutSchema = z.object({ batchId: z.string().uuid(), rolls: z.number().int().positive().max(100000), cut: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
+const cutSchema = z.object({ batchId: z.string().uuid(), rolls: z.number().int().min(0).max(100000), ribRolls: z.number().int().min(0).max(100000).default(0), cut: z.string().trim().min(1).max(200), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) });
 export const dispatchRollsToCut = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(input => cutSchema.parse(input)).handler(async ({ data, context }) => {
-  const { data: weight, error } = await context.supabase.rpc('dispatch_rolls_to_cut', { p_batch_id: data.batchId, p_rolls: data.rolls, p_cut: data.cut, p_date: data.date });
+  const { data: weight, error } = await context.supabase.rpc('dispatch_rolls_with_rib', { p_batch_id: data.batchId, p_rolls: data.rolls, p_rib_rolls: data.ribRolls, p_cut: data.cut, p_date: data.date });
   if (error) throw new Error(error.message);
   return { weight: Number(weight) };
 });
