@@ -302,3 +302,17 @@ td small { display:block; color:var(--muted-foreground); margin-top:4px; font-si
 @media (max-width:760px) { .topbar .demo-note, .breadcrumb > svg, .breadcrumb > img, .breadcrumb > span.truncate { display:none; } .breadcrumb > span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } }
 
 @media (max-width:760px) { .table-tools .search-field { max-width:none; } .table-tools .select-field { width:100%; } }
+
+/* Balanceamento de fontes no celular (desktop inalterado) */
+@media (max-width:760px) {
+  .page-subtitle, .section-heading p, .metric-top, .process-step-top, .process-detail, .alert-item, .alert-item strong, .breadcrumb { font-size:13px; }
+  .metric-footer, .legend, .chart-axis, .chart-column, .demo-note, .table-footer, td small { font-size:12px; }
+  .status { font-size:12px; padding:5px 9px; }
+  .search-field input, .select-field, .field input, .field select, input, select, textarea { font-size:16px; }
+  .field, .panel-heading, .section-heading h2 { font-size:15px; }
+  table { font-size:13px; } th { font-size:12px; }
+  .batch-card .text-xs, .roll-grid .text-xs, main ol .text-xs, .chip { font-size:13px; line-height:1.45; }
+  .batch-card .text-sm { font-size:15px; }
+  .mobile-drawer .nav-link { font-size:16px; }
+  .preview-frame-label, .logo-preview-title, .preview-note { font-size:12px; }
+}
