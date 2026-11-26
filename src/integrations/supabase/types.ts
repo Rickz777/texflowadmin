@@ -337,6 +337,17 @@ export type Database = {
         Args: { p_date: string; p_items: Json; p_nf: string; p_partner: string }
         Returns: undefined
       }
+      receive_yarn_into_weaving: {
+        Args: {
+          p_date: string
+          p_fabric: string
+          p_items: Json
+          p_nf: string
+          p_partner: string
+          p_supplier: string
+        }
+        Returns: string
+      }
       remove_workspace_member: {
         Args: { p_email: string; p_workspace: string }
         Returns: undefined

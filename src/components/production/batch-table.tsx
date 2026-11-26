@@ -14,7 +14,7 @@ export function BatchTable({ batches, compact = false }: { batches: ProductionBa
   const [selected, setSelected] = useState<ProductionBatch | null>(null);
   const { canMove, user, lossLimit } = useProduction();
   const [movement, setMovement] = useState<{batch: ProductionBatch; action: MovementAction} | null>(null);
-  const actionFor = (b: ProductionBatch): MovementAction | null => b.stage === 'Fio' ? b.balance > 0 ? 'weaving' : null : b.stage === 'Tecelagem' ? 'dyeing' : b.stage === 'Tinturaria' ? 'warehouse' : b.status === 'Aguardando Pesagem' ? 'weigh' : null;
+  const actionFor = (b: ProductionBatch): MovementAction | null => b.stage === 'Fio' ? null : b.stage === 'Tecelagem' ? 'dyeing' : b.stage === 'Tinturaria' ? 'warehouse' : b.status === 'Aguardando Pesagem' ? 'weigh' : null;
   const shortLabel: Record<string,string> = { weaving: 'Enviar p/ Tecelagem', dyeing: 'Enviar p/ Tinturaria', warehouse: 'Pesar e Receber', weigh: 'Pesar lote' };
   const open = (b: ProductionBatch) => { const action = actionFor(b); if(action) setMovement({batch:b,action}); };
   const ActionBtn = ({ b, full }: { b: ProductionBatch; full?: boolean }) => { const a = actionFor(b); if (compact || !canMove || !a) return null; const Icon = a === 'warehouse' || a === 'weigh' ? Scale : ArrowRight; return <Button size={full ? 'lg' : 'sm'} className={`${full ? 'h-12 w-full text-base' : 'h-9'} font-semibold shadow-sm whitespace-nowrap`} title={movementLabels[a]} onClick={() => open(b)}><Icon/>{shortLabel[a]}</Button>; };

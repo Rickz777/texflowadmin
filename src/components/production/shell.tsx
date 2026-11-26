@@ -1,13 +1,12 @@
 import { Link } from '@tanstack/react-router';
-import { Activity, Bell, Boxes, ChevronRight, History, Menu, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
+import { Activity, Bell, ChevronRight, History, Menu, Droplets, Factory, LayoutDashboard, Layers3, Settings2, ShieldCheck } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useProduction } from './production-provider';
 import { Button } from '@/components/ui/button';
 const navigation = [
   { to: '/', label: 'Visão geral', icon: LayoutDashboard },
-  { to: '/fios', label: 'Estoque de fio', icon: Boxes },
-  { to: '/tecelagem', label: 'Tecelagem', icon: Factory },
+  { to: '/tecelagem', label: 'Fios em Produção', icon: Factory },
   { to: '/tinturaria', label: 'Tinturaria', icon: Droplets },
   { to: '/rolos', label: 'Estoque de rolos', icon: Layers3 },
   { to: '/relatorios', label: 'Quebra e rendimento', icon: Activity },
