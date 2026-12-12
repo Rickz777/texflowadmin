@@ -1,4 +1,5 @@
 # Entrega inicial
+- [x] Preparar DEPLOY.md e instalador SQL independente; verificar o esquema e a saída Vercel sem modificar o Cloud atual.
 - [x] Modelagem SQL e ERD da cadeia produtiva.
 - [x] Arquitetura recomendada e mapa de telas.
 - [x] Cálculo TypeScript de perdas com testes.
