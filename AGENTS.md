@@ -39,3 +39,5 @@ use the editor.
 - Yarn enters production directly at weaving: one atomic RPC records the yarn lots of an NF (status "Entrada direta", zero balance) and creates one weaving lot whose input (total sent) is the base for the final loss; cancelling it removes those yarn lots too.
 - Roll dispatches to cutting are tracked as cumulative dispatched rolls/kg on the stock lot (average kg per roll, last dispatch takes the exact remainder), so the final loss stays based on the original weighed total; dispatched lots cannot be edited or undone.
 - Keep standalone deployment SQL separate from managed migrations and build it from the current application schema/functions without data or historical resets; self-hosting must not modify the active Cloud instance.
+
+- Keep the app login email/password-only; do not import the Lovable OAuth broker in the auth form, so standalone deployment needs no social-login integration.

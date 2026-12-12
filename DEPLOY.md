@@ -60,35 +60,11 @@ Se também usar o endereço `*.vercel.app` do projeto, inclua os dois caminhos n
 
 O app já usa `/auth` para confirmação/login e `/reset-password` para recuperação. Quando mudar de domínio, atualize essas configurações novamente. Os domínios `.example` deste manual são exemplos, não endereços reais.
 
-### Atenção ao botão Google
+### Acesso somente por e-mail e senha
 
-**Hoje o botão “Continuar com Google” usa a integração de autenticação do Lovable.** Trocar apenas as variáveis do banco não torna esse botão independente.
+O botão “Continuar com Google” foi removido do app. Cadastro, login e recuperação de senha continuam usando e-mail/senha; não é necessário configurar Google Cloud, credenciais Google ou uma integração de login do Lovable para a instalação externa.
 
-Na sua cópia externa, escolha uma das opções antes de entregar o app:
-
-**Opção simples — apenas e-mail/senha:** em `src/components/production/auth-panel.tsx`, remova o botão “Continuar com Google”, a função `social` e o import de `lovable`. O restante do login usa o cliente do seu Supabase.
-
-**Opção com Google próprio:** configure o provedor Google no Supabase, com credenciais da sua conta Google Cloud e o endereço de callback informado pelo seu projeto. Substitua a função `social` por:
-
-```tsx
-async function social(provider: 'google') {
-  setBusy(true);
-  setMessage('');
-  try {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: { redirectTo: window.location.origin + '/auth' },
-    });
-    if (error) throw error;
-  } catch {
-    setMessage('Não foi possível entrar. Tente novamente.');
-  } finally {
-    setBusy(false);
-  }
-}
-```
-
-Remova o import de `lovable` desse formulário. Faça um login Google real no endereço externo antes de considerar essa opção pronta. Essa troca está documentada, **não aplicada ao app atual**.
+Essa remoção não altera tabelas, usuários, empresas, permissões ou dados de produção. A configuração do provedor no Lovable Cloud não foi alterada. Se houver contas antigas criadas exclusivamente com Google, seus usuários precisarão definir uma senha pelo fluxo “Esqueci minha senha” antes de entrar com e-mail/senha.
 
 ## 5. Variáveis de ambiente obrigatórias
 
@@ -265,7 +241,6 @@ O manifesto e o convite de instalação não significam que o app funciona offli
 - [ ] Deploy gerado com `preset: vercel`, sem fallback estático geral.
 - [ ] As quatro variáveis apontam para o **mesmo projeto novo**.
 - [ ] Cadastro, confirmação de e-mail, login e recuperação de senha testados no endereço final.
-- [ ] Google removido na cópia externa ou substituído/configurado e testado com o provedor próprio.
 - [ ] Super Admin provisionado por SQL; empresa e administrador cadastrados pelo app.
 - [ ] Administrador faz entrada direta na tecelagem, envio à tinturaria e recebimento no barracão.
 - [ ] Recebimento com malha/ribana mostra quebra sobre o peso final total.
@@ -285,7 +260,6 @@ Na instalação externa, os ganchos opcionais de diagnóstico do editor Lovable 
 | Login funciona, mas estoque/equipe falham | `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no servidor, além das duas `VITE_` |
 | Aparecem dados do app antigo | Variáveis de build antigas, `.env` local ou deploy reaproveitado; refaça a compilação com as quatro variáveis novas |
 | Página abre, mas salvar retorna 404 | Saída publicada somente estática; confira `.vercel/output/functions` e o preset |
-| Login Google falha | Botão ainda usa a integração Lovable, ou provedor/callback/Redirect URLs próprios não estão configurados |
 | Link de e-mail volta ao endereço errado | Site URL e Redirect URLs do projeto novo |
 | Conta entra, mas não tem acesso à empresa | Vínculo/convite, e-mail confirmado e novo login; não desative RLS |
 | SQL informa que tabelas já existem | Instalador inicial usado em banco já preparado; não apague tabelas para contornar isso |
@@ -301,12 +275,10 @@ Na instalação externa, os ganchos opcionais de diagnóstico do editor Lovable 
 - Compilação de uma cópia isolada com preset Vercel concluída, gerando `config.json`, `static/` e `functions/__server.func/`.
 - Servidor gerado para Vercel executado localmente: `/tecelagem`, `/historico` e `/admin` retornaram HTML com status 200. Isso não substitui testar login e gravação na hospedagem real.
 
-**Ainda não verificado:** implantação na sua conta Vercel, instalação no seu novo Supabase, DNS, SMTP e login real no domínio externo. Eles dependem das suas contas e configurações. A alteração Google documentada não foi aplicada nem testada como login real.
+**Ainda não verificado:** implantação na sua conta Vercel, instalação no seu novo Supabase, DNS, SMTP e login real no domínio externo. Eles dependem das suas contas e configurações.
 
 ### Referências
 
 - [Nitro — Vercel](https://nitro.build/deploy/providers/vercel)
 - [Supabase — Redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
-- [Supabase — Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
-- [Supabase — signInWithOAuth](https://supabase.com/docs/reference/javascript/auth-signinwithoauth)
 - Configuração verificada no pacote instalado `@lovable.dev/vite-tanstack-config` 2.28.0 e Nitro 3.0.260603-beta. Revalide o guia se atualizar essas versões.

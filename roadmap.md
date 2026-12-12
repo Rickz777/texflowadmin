@@ -1,3 +1,6 @@
+# Ajuste do acesso
+- [x] Remover login Google e atualizar DEPLOY.md; campos de acesso, alternância de cadastro e opção de recuperação conferidos no navegador (desktop e celular).
+
 # Entrega inicial
 - [x] Preparar DEPLOY.md e instalador SQL independente; verificar o esquema e a saída Vercel sem modificar o Cloud atual.
 - [x] Modelagem SQL e ERD da cadeia produtiva.
